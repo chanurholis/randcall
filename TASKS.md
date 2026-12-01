@@ -78,6 +78,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - area: ops
   - done-when: `docker compose config -q` exits 0 and `docker build .` succeeds
   - note: docker not installed on this machine; done-when needs docker
+  - note: deferred by user 2026-12-02 (no Docker yet)
 - [x] T17 Metrics + JSON logs (deps: T07)
   - area: ops
   - done-when: `npm test` /metrics exposes online, queued, matches_total, reports_total
@@ -87,6 +88,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - done-when: `npm test` 0 fail and 0 cancelled, 3 runs in a row; no ./data created by tests
 
 ## M6 Scale (only when one instance is not enough)
-- [ ] T18 Redis queue + pub/sub signal relay across instances (deps: T07, T16)
+- [!] T18 Redis queue + pub/sub signal relay across instances (deps: T07, T16)
   - area: server
   - done-when: `npm test` integration test with 2 server instances sharing one Redis
+  - note: deferred by user 2026-12-02 (only when one instance is not enough)
