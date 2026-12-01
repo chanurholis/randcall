@@ -20,6 +20,19 @@ function run(stream) {
     clearTimeout(disconnectTimer);
     pc?.close(); pc = chat = null; pending = []; matchId = null;
     $('remote').srcObject = null;
+    $('log').textContent = ''; $('chat').hidden = true;
+  };
+  const show = (who, text) => { const d = document.createElement('div'); d.textContent = `${who}: ${text}`; $('log').append(d); };
+  const setChat = (ch) => {
+    chat = ch;
+    ch.onopen = () => { if (chat === ch) $('chat').hidden = false; };
+    ch.onmessage = (e) => { if (chat === ch && typeof e.data === 'string') show('Stranger', e.data.slice(0, 500)); };
+  };
+  $('chat').onsubmit = (e) => {
+    e.preventDefault();
+    const t = $('msg').value.trim().slice(0, 500);
+    if (!t || chat?.readyState !== 'open') return;
+    chat.send(t); show('You', t); $('msg').value = '';
   };
   const end = () => { cleanup(); join(); };
   // server requeues the sender on next; do not join again (join is a no-op while paired)
@@ -44,10 +57,10 @@ function run(stream) {
       if (pc.connectionState === 'disconnected') disconnectTimer = setTimeout(() => matchId === id && next(), 5000);
     };
     if (m.initiator) {
-      chat = pc.createDataChannel('chat');
+      setChat(pc.createDataChannel('chat'));
       await pc.setLocalDescription(await pc.createOffer());
       send({ t: 'signal', matchId: id, data: { sdp: pc.localDescription } });
-    } else pc.ondatachannel = (e) => { chat = e.channel; };
+    } else pc.ondatachannel = (e) => setChat(e.channel);
     status('Matched, connecting...');  }
 
   async function onSignal(m) {

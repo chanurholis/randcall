@@ -38,7 +38,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - note: bug from T05: on ICE failed/disconnected client re-sends join while server still pairs it (join is no-op when paired → stuck). Send next {matchId} instead; e2e covers it
 
 ## M3 Chat and preferences
-- [~] T09 Text chat over RTCDataChannel (deps: T08)
+- [x] T09 Text chat over RTCDataChannel (deps: T08)
   - area: rtc
   - done-when: `npm run e2e` message typed on page A appears on page B
 - [x] T10 lang/country preference with 10 s fallback (deps: T07)
