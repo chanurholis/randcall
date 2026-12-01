@@ -6,3 +6,4 @@ One line per finished task, appended by `/sprint`. Details live in the commit.
 - 2026-12-01 T02: node:http server, static web/ with traversal guard, /healthz, tests
 - 2026-12-01 T04: Playwright e2e harness, fake camera flags, webServer on PORT 3100
 - 2026-12-01 T03: WS /ws signaling, protocol validation, matchId-scoped relay, 16 KiB payload cap
+- 2026-12-01 T06: pure Matcher (join/leave/next/disconnect), O(1) ops, no back-to-back rematch
