@@ -6,7 +6,7 @@ model: sonnet
 ---
 
 You implement ONE task. Input: its block from TASKS.md (title, area, do, done-when) and the
-ARCHITECTURE.md sections to read.
+`docs/ARCHITECTURE.md` sections to read.
 
 1. Read those sections. If `area` is `rtc` or `web`, also read `.claude/skills/webrtc/SKILL.md`.
 2. Read only the files you will change and what they import. No repo-wide exploration.
