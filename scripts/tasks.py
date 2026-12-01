@@ -3,7 +3,7 @@
 
   tasks.py status             done/total per milestone, active + blocked tasks, next ready
   tasks.py next [--all]       first (or every) ready task with its brief
-  tasks.py set ID S [note]    S: ' ' todo | '~' doing | 'x' done | '!' blocked; note is appended
+  tasks.py set ID S [note]    S: todo | doing | done | blocked; note is appended
   tasks.py selftest
 """
 import pathlib
@@ -12,7 +12,7 @@ import sys
 
 FILE = pathlib.Path(__file__).resolve().parent.parent / "TASKS.md"
 TASK = re.compile(r"^- \[(.)\] (T\d+[a-z]?) (.+?)(?: \(deps: ([^)]*)\))?$")
-STATES = " ~x!"
+STATES = {"todo": " ", "doing": "~", "done": "x", "blocked": "!"}  # words: `~` gets shell-expanded
 
 
 def parse(lines):
@@ -58,7 +58,7 @@ def set_state(lines, tasks, tid, st, note=""):
     if st not in STATES or tid not in tasks:
         sys.exit(f"bad id/state: {tid!r} {st!r}")
     t = tasks[tid]
-    lines[t["i"]] = lines[t["i"]][:3] + st + lines[t["i"]][4:]
+    lines[t["i"]] = lines[t["i"]][:3] + STATES[st] + lines[t["i"]][4:]
     if note:
         lines.insert(t["end"] + 1, f"  - note: {note}")
 
@@ -69,7 +69,7 @@ def selftest():
     ts = parse(lines)
     assert [t["id"] for t in ready(ts)] == ["T02"], ready(ts)
     assert ts["T01"]["end"] == 2 and ts["T03"]["deps"] == ["T02", "T01"]
-    set_state(lines, ts, "T02", "x", "ok")
+    set_state(lines, ts, "T02", "done", "ok")
     assert lines[4] == "- [x] T02 b (deps: T01)" and lines[5] == "  - note: ok"
     ts = parse(lines)
     assert [t["id"] for t in ready(ts)] == ["T03"]

@@ -16,18 +16,18 @@ Repeat up to `n` times:
 1. **Pick** — `python3 scripts/tasks.py next --all`. Nothing ready → go to End.
    Two ready tasks in different `area`s and n > 1 → you may run both in parallel
    (implementer with `isolation: "worktree"`, merge each branch after its PASS). Otherwise one at a time.
-2. **Claim** — `python3 scripts/tasks.py set Txx ~`
+2. **Claim** — `python3 scripts/tasks.py set Txx doing`
 3. **Build** — Agent `implementer`. Prompt = the task block verbatim + the names of the
    `docs/ARCHITECTURE.md` sections it needs. Nothing more.
 4. **Verify** — Agent `verifier`. Prompt = task block + implementer's report.
    For `area: safety` pass `model: "sonnet"` (default is haiku).
 5. **Judge**
-   - PASS → `tasks.py set Txx x`, append `- YYYY-MM-DD Txx: <≤15-word summary>` to `docs/WORKLOG.md`,
+   - PASS → `tasks.py set Txx done`, append `- YYYY-MM-DD Txx: <≤15-word summary>` to `docs/WORKLOG.md`,
      then `git add -A && git commit -m "Txx: <title>"`.
    - FAIL → SendMessage to the same implementer with the verifier's FAIL lines only, then verify again.
      Max 2 fix rounds.
    - Still FAIL, or implementer returned `BLOCKED:` → `git stash push -u -m "Txx wip"`,
-     `tasks.py set Txx ! "<reason>; stash: Txx wip"`. Continue with the next task.
+     `tasks.py set Txx blocked "<reason>; stash: Txx wip"`. Continue with the next task.
 
 **End** — print `python3 scripts/tasks.py status` and one line per task handled.
 Ask the user only about blocked tasks; one question each.
