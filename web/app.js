@@ -22,6 +22,11 @@ function run(stream) {
     $('remote').srcObject = null;
   };
   const end = () => { cleanup(); join(); };
+  // server requeues the sender on next; do not join again (join is a no-op while paired)
+  const next = () => { if (!matchId) return; send({ t: 'next', matchId }); cleanup(); status('Looking for someone...'); };
+  $('next').onclick = next;
+  $('stop').onclick = () => { send({ t: 'leave' }); cleanup(); $('call').hidden = true; $('again').hidden = false; status('Stopped'); };
+  $('again').onclick = () => { $('again').hidden = true; $('call').hidden = false; join(); };
 
   async function onMatched(m) {
     cleanup();
@@ -35,8 +40,8 @@ function run(stream) {
       if (matchId !== id) return;
       clearTimeout(disconnectTimer);
       if (pc.connectionState === 'connected') status('Connected');
-      if (pc.connectionState === 'failed') end();
-      if (pc.connectionState === 'disconnected') disconnectTimer = setTimeout(() => matchId === id && end(), 5000);
+      if (pc.connectionState === 'failed') next();
+      if (pc.connectionState === 'disconnected') disconnectTimer = setTimeout(() => matchId === id && next(), 5000);
     };
     if (m.initiator) {
       chat = pc.createDataChannel('chat');
@@ -60,6 +65,7 @@ function run(stream) {
     }
   }
 
+  $('call').hidden = false;
   ws.onopen = join;
   ws.onclose = () => { cleanup(); status('Disconnected'); };
   ws.onmessage = (e) => {
