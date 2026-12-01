@@ -15,7 +15,9 @@ Repeat up to `n` times:
 
 1. **Pick** — `python3 scripts/tasks.py next --all`. Nothing ready → go to End.
    Two ready tasks in different `area`s and n > 1 → you may run both in parallel
-   (implementer with `isolation: "worktree"`, merge each branch after its PASS). Otherwise one at a time.
+   (implementer with `isolation: "worktree"`, run its e2e with `E2E_PORT=3200`; merge with
+   `git merge --no-commit` and verify the merged result before committing). Otherwise one at a time.
+   Only one task that edits `server/index.ts` may be in flight at a time.
 2. **Claim** — `python3 scripts/tasks.py set Txx doing`
 3. **Build** — Agent `implementer`. Prompt = the task block verbatim + the names of the
    `docs/ARCHITECTURE.md` sections it needs. Nothing more.
