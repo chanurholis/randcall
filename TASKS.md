@@ -20,7 +20,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
 - [x] T04 Playwright e2e harness with fake camera (deps: T02)
   - area: ops
   - done-when: `npm run e2e` opens / in chromium with fake media flags and passes a trivial test
-- [~] T05 Web client: consent, preview, peer connection, matched/signal/ended (deps: T03, T04)
+- [x] T05 Web client: consent, preview, peer connection, matched/signal/ended (deps: T03, T04)
   - area: rtc
   - done-when: `npm run e2e` two pages both see remote video (videoWidth > 0)
 
@@ -35,6 +35,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - area: rtc
   - done-when: `npm run e2e` 3 pages: after Next every page ends up in a live call or queued, no stale video
   - note: e2e must also assert Stop → partner gets ended reason leave (no WS-level leave test since T07)
+  - note: bug from T05: on ICE failed/disconnected client re-sends join while server still pairs it (join is no-op when paired → stuck). Send next {matchId} instead; e2e covers it
 
 ## M3 Chat and preferences
 - [ ] T09 Text chat over RTCDataChannel (deps: T08)

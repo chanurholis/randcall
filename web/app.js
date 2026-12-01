@@ -1,0 +1,72 @@
+const $ = (id) => document.getElementById(id);
+const status = (s) => { $('status').textContent = s; };
+$('agree').onchange = (e) => { $('start').disabled = !e.target.checked; };
+$('start').onclick = async () => {
+  $('consent').hidden = true;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: true });
+    $('local').srcObject = stream;
+    run(stream);
+  } catch { status('Camera/microphone required'); $('consent').hidden = false; }
+};
+
+function run(stream) {
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  const send = (m) => ws.readyState === 1 && ws.send(JSON.stringify(m));
+  const join = () => { status('Looking for someone...'); send({ t: 'join', consent: true }); };
+  let matchId = null, pc = null, chat = null, pending = [], disconnectTimer;
+
+  const cleanup = () => {
+    clearTimeout(disconnectTimer);
+    pc?.close(); pc = chat = null; pending = []; matchId = null;
+    $('remote').srcObject = null;
+  };
+  const end = () => { cleanup(); join(); };
+
+  async function onMatched(m) {
+    cleanup();
+    matchId = m.matchId;
+    const id = matchId;
+    pc = new RTCPeerConnection({ iceServers: m.ice ?? [] });
+    stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+    pc.ontrack = (e) => { $('remote').srcObject = e.streams[0]; };
+    pc.onicecandidate = (e) => e.candidate && send({ t: 'signal', matchId: id, data: { candidate: e.candidate } });
+    pc.onconnectionstatechange = () => {
+      if (matchId !== id) return;
+      clearTimeout(disconnectTimer);
+      if (pc.connectionState === 'connected') status('Connected');
+      if (pc.connectionState === 'failed') end();
+      if (pc.connectionState === 'disconnected') disconnectTimer = setTimeout(() => matchId === id && end(), 5000);
+    };
+    if (m.initiator) {
+      chat = pc.createDataChannel('chat');
+      await pc.setLocalDescription(await pc.createOffer());
+      send({ t: 'signal', matchId: id, data: { sdp: pc.localDescription } });
+    } else pc.ondatachannel = (e) => { chat = e.channel; };
+    status('Matched, connecting...');  }
+
+  async function onSignal(m) {
+    if (!pc || m.matchId !== matchId) return;
+    const { sdp, candidate } = m.data ?? {};
+    if (sdp) {
+      await pc.setRemoteDescription(sdp);
+      for (const c of pending.splice(0)) await pc.addIceCandidate(c);
+      if (sdp.type === 'offer') {
+        await pc.setLocalDescription(await pc.createAnswer());
+        send({ t: 'signal', matchId, data: { sdp: pc.localDescription } });
+      }
+    } else if (candidate) {
+      if (pc.remoteDescription) await pc.addIceCandidate(candidate); else pending.push(candidate);
+    }
+  }
+
+  ws.onopen = join;
+  ws.onclose = () => { cleanup(); status('Disconnected'); };
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.t === 'matched') onMatched(m);
+    else if (m.t === 'signal') onSignal(m);
+    else if (m.t === 'ended' && m.matchId === matchId) end();
+    else if (m.t === 'error') status(`Error: ${m.code}`);
+  };
+}

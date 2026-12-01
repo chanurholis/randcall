@@ -8,3 +8,4 @@ One line per finished task, appended by `/sprint`. Details live in the commit.
 - 2026-12-01 T03: WS /ws signaling, protocol validation, matchId-scoped relay, 16 KiB payload cap
 - 2026-12-01 T06: pure Matcher (join/leave/next/disconnect), O(1) ops, no back-to-back rematch
 - 2026-12-01 T07: matcher wired into /ws; pairing on join; next/leave/disconnect send ended
+- 2026-12-01 T05: web client: consent gate, camera once, P2P call with matchId, ICE buffering, auto re-join
