@@ -20,7 +20,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
 - [x] T04 Playwright e2e harness with fake camera (deps: T02)
   - area: ops
   - done-when: `npm run e2e` opens / in chromium with fake media flags and passes a trivial test
-- [ ] T05 Web client: consent, preview, peer connection, matched/signal/ended (deps: T03, T04)
+- [~] T05 Web client: consent, preview, peer connection, matched/signal/ended (deps: T03, T04)
   - area: rtc
   - done-when: `npm run e2e` two pages both see remote video (videoWidth > 0)
 
@@ -28,7 +28,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
 - [x] T06 Matcher module: queue, pair, unpair, no back-to-back rematch (deps: T01)
   - area: server
   - done-when: `npm test` unit tests cover pair, next, leave, disconnect, no-rematch
-- [ ] T07 Wire matcher into signaling: join/next/leave/ended (deps: T03, T06)
+- [~] T07 Wire matcher into signaling: join/next/leave/ended (deps: T03, T06)
   - area: server
   - done-when: `npm test` integration test with 3 clients: A next → A and C matched, B re-queued
 - [ ] T08 Client Next/Stop + auto re-join on ended + cleanup (deps: T05, T07)
