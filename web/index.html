@@ -1,3 +1,13 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><title>randcall</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>randcall</title>
 <h1>randcall</h1>
+<section id="consent">
+  <p>You must be 18 or older. Be respectful: no nudity, harassment or illegal content. Strangers are matched randomly.</p>
+  <label><input type="checkbox" id="agree"> I am 18+ and accept the rules</label>
+  <button id="start" disabled>Start</button>
+</section>
+<p id="status"></p>
+<video id="local" autoplay playsinline muted width="320"></video>
+<video id="remote" autoplay playsinline width="640"></video>
+<script type="module" src="app.js"></script>
