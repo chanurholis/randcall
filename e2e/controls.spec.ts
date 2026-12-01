@@ -20,6 +20,12 @@ test('report ends partner call and re-searches; mic/cam toggle', async ({ contex
 
   // report
   await a.click('#report');
+  await expect(a.locator('[data-reason=nudity]')).toBeFocused();
+  await a.keyboard.press('Escape');
+  await expect(a.locator('#reasons')).toBeHidden();
+  await expect(a.locator('#report')).toBeFocused();
+  await expect(a.locator('body')).toHaveAttribute('data-state', 'call'); // Esc did not Stop
+  await a.click('#report');
   await a.click('[data-reason=spam]');
   await expect.poll(() => ended, { timeout: 30000 }).toContain('report');
   await expect(a.locator('#status')).toHaveText('Looking for someone...');

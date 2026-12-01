@@ -20,6 +20,8 @@ body { display: grid; height: 100dvh; grid-template: "stage side" 1fr "controls 
 #controls button { flex: 1; min-width: 0; padding: 0 4px; }
 #controls button[aria-pressed=false] { background: #555; text-decoration: line-through; }
 #reasons { position: fixed; z-index: 10; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(320px, 90vw); display: flex; flex-direction: column; gap: 8px; padding: 16px; background: #222; border-radius: 12px; }
+#chatbtn { display: none; position: relative; }
+#badge { position: absolute; top: -4px; right: -2px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #e33; font-size: 12px; line-height: 20px; }
 #next { flex: 2; max-width: 280px; min-height: 56px; background: #2a7; }
 #stop { background: #c33; }
 #again { background: #2a7; }
@@ -32,14 +34,17 @@ body { display: grid; height: 100dvh; grid-template: "stage side" 1fr "controls 
   body { grid-template: "stage" 1fr "controls" auto / 1fr; }
   #side { grid-area: stage; }
   #local { width: 28vw; }
-  #next { max-width: none; }
-  #side { align-self: end; max-height: 40dvh; background: #000a; z-index: 1; }
+  #controls button { font-size: 14px; }
+  #next { max-width: none; flex: 1.4; }
+  #chatbtn { display: block; }
+  body:not([data-chat=open]) #side { display: none !important; }
+  #side { align-self: end; max-height: 50dvh; background: #000a; z-index: 1; }
 }
 
 /* state-driven screens */
 body[data-state=consent] :is(#stage, #controls, #side),
 body:not([data-state=consent]) #consent { display: none; }
 body:not([data-state=stopped]):not([data-state=error]) #again,
-body:is([data-state=stopped], [data-state=error]) :is(#stop, #next, #report, #mic, #cam),
+body:is([data-state=stopped], [data-state=error]) :is(#stop, #next, #report, #mic, #cam, #chatbtn),
 body:not(:is([data-state=connecting], [data-state=call])) #side { display: none; }
 body:not(:is([data-state=connecting], [data-state=call])) #local { visibility: hidden; }

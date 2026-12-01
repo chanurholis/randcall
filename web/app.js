@@ -26,13 +26,25 @@ function run(stream) {
     clearTimeout(disconnectTimer);
     pc?.close(); pc = chat = null; pending = []; matchId = null;
     $('remote').srcObject = null;
-    $('log').textContent = ''; $('chat').hidden = true; $('reasons').hidden = true; $('report').disabled = true;
+    $('log').textContent = ''; $('chat').hidden = true; $('reasons').hidden = true; $('report').disabled = true; clearUnread(); document.body.dataset.chat = '';
+  };
+  let unread = 0;
+  const sheetOpen = () => $('chatbtn').offsetParent === null || document.body.dataset.chat === 'open'; // desktop: sidebar always open
+  const clearUnread = () => { unread = 0; $('badge').hidden = true; };
+  $('chatbtn').onclick = () => {
+    const open = document.body.dataset.chat !== 'open';
+    document.body.dataset.chat = open ? 'open' : '';
+    if (open) { clearUnread(); $('msg').focus(); }
   };
   const show = (who, text) => { const d = document.createElement('div'); d.textContent = `${who}: ${text}`; $('log').append(d); };
   const setChat = (ch) => {
     chat = ch;
     ch.onopen = () => { if (chat === ch) $('chat').hidden = false; };
-    ch.onmessage = (e) => { if (chat === ch && typeof e.data === 'string') show('Stranger', e.data.slice(0, 500)); };
+    ch.onmessage = (e) => {
+      if (chat !== ch || typeof e.data !== 'string') return;
+      show('Stranger', e.data.slice(0, 500));
+      if (!sheetOpen()) { unread++; $('badge').textContent = unread; $('badge').hidden = false; }
+    };
   };
   $('chat').onsubmit = (e) => {
     e.preventDefault();
@@ -41,8 +53,9 @@ function run(stream) {
     chat.send(t); show('You', t); $('msg').value = '';
   };
   const reasons = $('reasons');
-  $('report').onclick = () => { reasons.hidden = false; };
-  $('cancel').onclick = () => { reasons.hidden = true; };
+  const closeReasons = () => { reasons.hidden = true; $('report').focus(); };
+  $('report').onclick = () => { reasons.hidden = false; reasons.querySelector('button').focus(); };
+  $('cancel').onclick = closeReasons;
   reasons.querySelectorAll('[data-reason]').forEach((b) => b.onclick = () => {
     reasons.hidden = true;
     if (!matchId) return;
@@ -53,15 +66,16 @@ function run(stream) {
     $(id).onclick = () => {
       const on = $(id).getAttribute('aria-pressed') !== 'true';
       stream[kind]().forEach((t) => { t.enabled = on; });
-      $(id).setAttribute('aria-pressed', on); $(id).textContent = `${label} ${on ? 'on' : 'off'}`;
+      $(id).setAttribute('aria-pressed', on); $(id).title = `${label} ${on ? 'on' : 'off'}`;
     };
   }
   document.onkeydown = (e) => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!reasons.hidden) { if (e.key === 'Escape') closeReasons(); return; }
     if (!['searching', 'connecting', 'call'].includes(document.body.dataset.state)) return;
     if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'n') $('next').click();
     else if (e.key === 'Escape') $('stop').click();
-    else if (e.key === 'Enter' && !$('chat').hidden) { e.preventDefault(); $('msg').focus(); }
+    else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' && !$('chat').hidden) { e.preventDefault(); $('msg').focus(); }
   };
   const end = () => { cleanup(); join(); };
   // server requeues the sender on next; do not join again (join is a no-op while paired)

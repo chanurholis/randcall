@@ -106,7 +106,7 @@ web files, so they run in order (deps chain). Existing e2e selectors (#start, #n
 - [x] T24 Controls: Report with 3 reasons, mic/cam toggles, desktop keys (deps: T23)
   - area: web
   - done-when: `npm run e2e` A reports → B gets ended reason report and A is searching again; mic/cam toggles flip track.enabled; `→` triggers Next on desktop
-- [ ] T25 Chat: bottom sheet + unread badge on mobile, sidebar on desktop (deps: T24)
+- [x] T25 Chat: bottom sheet + unread badge on mobile, sidebar on desktop (deps: T24)
   - area: web
   - done-when: `npm run e2e` mobile: badge appears on incoming message, open sheet, send, input stays in viewport; desktop: chat visible without a toggle; chat.spec passes
 - [ ] T26 Status and error screens: camera denied help, banned, rate limited, Reconnect (deps: T25)
