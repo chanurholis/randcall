@@ -49,7 +49,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
 - [x] T11 Age gate + ToS; server rejects join without consent (deps: T07)
   - area: safety
   - done-when: `npm test` join without consent → error bad_request; e2e consent screen gates camera
-- [ ] T12 Rate limits: next 1/2s, sockets per IP hash (deps: T07)
+- [x] T12 Rate limits: next 1/2s, sockets per IP hash (deps: T07)
   - area: safety
   - done-when: `npm test` unit tests for both limits
 - [ ] T13 Report + auto-ban (deps: T07)

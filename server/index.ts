@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { parse } from './protocol.ts';
 import { Matcher } from './matcher.ts';
+import { SocketLimiter, NextLimiter, ipHash, clientIp } from './limits.ts';
 
 const WEB = fileURLToPath(new URL('../web/', import.meta.url));
 const TYPES: Record<string, string> = {
@@ -34,6 +35,8 @@ export function createServer(): http.Server {
 function attachSignaling(server: http.Server) {
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
   const matcher = new Matcher();
+  const sockLimit = new SocketLimiter();
+  const nextLimit = new NextLimiter();
   const socks = new Map<string, WebSocket>();
   const matchIds = new Map<string, string>(); // socket id -> current matchId
   const send = (ws: WebSocket | undefined, m: object) => ws?.readyState === 1 && ws.send(JSON.stringify(m));
@@ -48,7 +51,9 @@ function attachSignaling(server: http.Server) {
     matchIds.delete(id);
     send(socks.get(id), { t: 'ended', matchId, reason });
   };
-  wss.on('connection', (ws) => {
+  wss.on('connection', (ws, req) => {
+    const h = ipHash(clientIp(req.socket.remoteAddress, req.headers['x-forwarded-for']));
+    if (!sockLimit.acquire(h)) { send(ws, { t: 'error', code: 'rate_limited' }); ws.close(); return; }
     const id = randomUUID();
     socks.set(id, ws);
     ws.on('error', () => {}); // e.g. oversized message: ws closes with 1009
@@ -58,6 +63,7 @@ function attachSignaling(server: http.Server) {
       const mid = matchIds.get(id);
       if (m.t === 'join') { const p = matcher.join(id); if (p) matched(p); }
       else if (m.t === 'leave') { matchIds.delete(id); ended(matcher.leave(id), mid, 'leave'); }
+      else if (m.t === 'next' && !nextLimit.allow(id)) send(ws, { t: 'error', code: 'rate_limited' });
       else if (m.t === 'next' && m.matchId === mid) {
         matchIds.delete(id);
         const { left, pair } = matcher.next(id);
@@ -68,6 +74,7 @@ function attachSignaling(server: http.Server) {
       }
     });
     ws.on('close', () => {
+      sockLimit.release(h); nextLimit.forget(id);
       const mid = matchIds.get(id);
       socks.delete(id); matchIds.delete(id);
       ended(matcher.disconnect(id), mid, 'disconnect');
