@@ -70,3 +70,16 @@ Tambah baris di milestone yang sesuai di TASKS.md:
   - area: server
   - done-when: `npm test` <perilaku yang diuji>
 ```
+
+## Akses dari device lain di jaringan yang sama (LAN)
+
+Kamera hanya jalan di HTTPS (atau localhost), jadi pakai sertifikat self-signed:
+
+```bash
+IP=$(ipconfig getifaddr en0)
+mkdir -p .certs && openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj "/CN=$IP" \
+  -addext "subjectAltName=IP:$IP,DNS:localhost" -keyout .certs/key.pem -out .certs/cert.pem
+TLS_CERT=.certs/cert.pem TLS_KEY=.certs/key.pem npm start
+```
+
+Buka `https://<IP>:3000` di HP/laptop lain, lalu terima peringatan sertifikat ("Advanced → Proceed").

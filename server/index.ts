@@ -1,4 +1,6 @@
 import http from 'node:http';
+import https from 'node:https';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,7 +23,10 @@ const TYPES: Record<string, string> = {
 
 export function createServer(opts: Opts = {}): http.Server {
   let metrics = () => '';
-  const server = http.createServer(async (req, res) => {
+  // TLS_CERT/TLS_KEY → HTTPS (getUserMedia needs a secure origin when opened from another LAN device)
+  const { TLS_CERT, TLS_KEY } = process.env;
+  const server = TLS_CERT && TLS_KEY ? https.createServer({ cert: readFileSync(TLS_CERT), key: readFileSync(TLS_KEY) }) : http.createServer();
+  server.on('request', async (req, res) => {
     try {
       const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
       if (path === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }).end('ok'); return; }
