@@ -19,3 +19,4 @@ One line per finished task, appended by `/sprint`. Details live in the commit.
 - 2026-12-01 T15: per-peer TURN REST credentials (HMAC-SHA1, 1 h TTL) in matched.ice; STUN-only without TURN_SECRET
 - 2026-12-01 T17: Prometheus /metrics (online, queued, matches_total, reports_total), JSON logs without PII
 - 2026-12-01 T19: ICE failure recovers via leave+join (not rate-limited); e2e proves old next path stuck
+- 2026-12-02 T21: tests use temp dataDir; no ./data writes, 0 cancelled over 3 runs

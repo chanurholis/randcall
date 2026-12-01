@@ -1,11 +1,13 @@
 import test from 'node:test';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert';
-import { readFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { start } from '../server/index.ts';
 
 test('http: /healthz, /, traversal', async () => {
-  const s = await start(0);
+  const s = await start(0, { dataDir: mkdtempSync(join(tmpdir(), 'rc-')) });
   const base = `http://127.0.0.1:${(s.address() as AddressInfo).port}`;
   try {
     assert.equal((await fetch(base + '/healthz')).status, 200);

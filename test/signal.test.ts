@@ -1,4 +1,7 @@
 import test from 'node:test';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join as pjoin } from 'node:path';
 import assert from 'node:assert';
 import type { AddressInfo } from 'node:net';
 import { WebSocket } from 'ws';
@@ -15,7 +18,7 @@ test('protocol: parse validates', () => {
 });
 
 test('ws: signal relayed within match, foreign matchId dropped', async () => {
-  const s = await start(0);
+  const s = await start(0, { dataDir: mkdtempSync(pjoin(tmpdir(), 'rc-')) });
   const url = `ws://127.0.0.1:${(s.address() as AddressInfo).port}/ws`;
   const a = new WebSocket(url), b = new WebSocket(url);
   try {
@@ -41,7 +44,7 @@ test('ws: signal relayed within match, foreign matchId dropped', async () => {
 });
 
 test('ws: A next -> A and C matched, B re-queued', async () => {
-  const s = await start(0);
+  const s = await start(0, { dataDir: mkdtempSync(pjoin(tmpdir(), 'rc-')) });
   const url = `ws://127.0.0.1:${(s.address() as AddressInfo).port}/ws`;
   const [a, b, c] = [new WebSocket(url), new WebSocket(url), new WebSocket(url)];
   const join = (w: WebSocket) => w.send(JSON.stringify({ t: 'join', consent: true }));
@@ -75,7 +78,7 @@ test('ws: A next -> A and C matched, B re-queued', async () => {
 });
 
 test('ws: join without consent → bad_request', async () => {
-  const s = await start(0);
+  const s = await start(0, { dataDir: mkdtempSync(pjoin(tmpdir(), 'rc-')) });
   const w = new WebSocket(`ws://127.0.0.1:${(s.address() as AddressInfo).port}/ws`);
   try {
     await new Promise((r) => w.once('open', r));

@@ -65,7 +65,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - area: safety
   - done-when: `npm test` covers the CLI on a temp data dir
 
-- [ ] T20 Client sends persistent deviceId on join (deps: T08, T13)
+- [~] T20 Client sends persistent deviceId on join (deps: T08, T13)
   - area: safety
   - do: random id in localStorage, sent as `join.deviceId`
   - done-when: `npm run e2e` join frame carries the same deviceId after reload
@@ -81,6 +81,10 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
 - [x] T17 Metrics + JSON logs (deps: T07)
   - area: ops
   - done-when: `npm test` /metrics exposes online, queued, matches_total, reports_total
+
+- [x] T21 Fix metrics test timeout; tests never write to ./data (deps: T17)
+  - area: ops
+  - done-when: `npm test` 0 fail and 0 cancelled, 3 runs in a row; no ./data created by tests
 
 ## M6 Scale (only when one instance is not enough)
 - [ ] T18 Redis queue + pub/sub signal relay across instances (deps: T07, T16)

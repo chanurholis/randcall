@@ -1,11 +1,14 @@
 import test from 'node:test';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert';
 import type { AddressInfo } from 'node:net';
 import { WebSocket } from 'ws';
 import { start } from '../server/index.ts';
 
 test('metrics: online, queued, matches_total, reports_total', async () => {
-  const s = await start(0);
+  const s = await start(0, { dataDir: mkdtempSync(join(tmpdir(), 'rc-')) });
   const port = (s.address() as AddressInfo).port;
   const get = async () => (await (await fetch(`http://127.0.0.1:${port}/metrics`)).text());
   const open = (): Promise<WebSocket> => new Promise((r) => { const w = new WebSocket(`ws://127.0.0.1:${port}/ws`); w.on('open', () => r(w)); });
