@@ -20,3 +20,4 @@ One line per finished task, appended by `/sprint`. Details live in the commit.
 - 2026-12-01 T17: Prometheus /metrics (online, queued, matches_total, reports_total), JSON logs without PII
 - 2026-12-01 T19: ICE failure recovers via leave+join (not rate-limited); e2e proves old next path stuck
 - 2026-12-02 T21: tests use temp dataDir; no ./data writes, 0 cancelled over 3 runs
+- 2026-12-02 T20: client keeps randomUUID deviceId in localStorage, sent on every join; e2e checks reload

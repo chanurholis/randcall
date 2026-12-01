@@ -13,7 +13,9 @@ $('start').onclick = async () => {
 function run(stream) {
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   const send = (m) => ws.readyState === 1 && ws.send(JSON.stringify(m));
-  const join = () => { status('Looking for someone...'); send({ t: 'join', consent: true }); };
+  let mem = crypto.randomUUID();
+  const deviceId = () => { try { return localStorage.deviceId ||= mem; } catch { return mem; } };
+  const join = () => { status('Looking for someone...'); send({ t: 'join', consent: true, deviceId: deviceId() }); };
   let matchId = null, pc = null, chat = null, pending = [], disconnectTimer;
 
   const cleanup = () => {

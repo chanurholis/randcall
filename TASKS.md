@@ -65,7 +65,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - area: safety
   - done-when: `npm test` covers the CLI on a temp data dir
 
-- [~] T20 Client sends persistent deviceId on join (deps: T08, T13)
+- [x] T20 Client sends persistent deviceId on join (deps: T08, T13)
   - area: safety
   - do: random id in localStorage, sent as `join.deviceId`
   - done-when: `npm run e2e` join frame carries the same deviceId after reload
