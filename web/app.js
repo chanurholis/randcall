@@ -11,11 +11,16 @@ $('start').onclick = async () => {
     const stream = await navigator.mediaDevices.getUserMedia({ video: portrait() ? { width: { ideal: 480 }, height: { ideal: 640 } } : { width: { ideal: 640 }, height: { ideal: 480 } }, audio: true });
     $('local').srcObject = stream;
     run(stream);
-  } catch { status('Camera/microphone required'); setState('consent'); }
+  } catch (e) {
+    status(e.name === 'NotAllowedError' ? 'Camera or microphone is blocked. Allow both in your browser site settings (the icon next to the address bar), then tap Start again. Camera access needs HTTPS or localhost.'
+      : e.name === 'NotFoundError' ? 'No camera or microphone found. Plug one in, then tap Start again.'
+      : 'Could not start your camera or microphone. Close other apps that use it and try again.');
+    setState('consent');
+  }
 };
 
 function run(stream) {
-  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  let ws, banned = false;
   const send = (m) => ws.readyState === 1 && ws.send(JSON.stringify(m));
   let mem = crypto.randomUUID();
   const deviceId = () => { try { return localStorage.deviceId ||= mem; } catch { return mem; } };
@@ -84,7 +89,7 @@ function run(stream) {
   const recover = () => { send({ t: 'leave' }); end(); };
   $('next').onclick = next;
   $('stop').onclick = () => { send({ t: 'leave' }); cleanup(); setState('stopped'); status('Stopped'); };
-  $('again').onclick = join;
+  $('again').onclick = () => { $('again').textContent = 'Start again'; if (ws.readyState === 1) join(); else connect(); };
 
   async function onMatched(m) {
     cleanup();
@@ -124,13 +129,23 @@ function run(stream) {
     }
   }
 
-  ws.onopen = join;
-  ws.onclose = () => { cleanup(); setState('error'); status('Disconnected'); };
-  ws.onmessage = (e) => {
-    const m = JSON.parse(e.data);
-    if (m.t === 'matched') onMatched(m);
-    else if (m.t === 'signal') onSignal(m);
-    else if (m.t === 'ended' && m.matchId === matchId) end();
-    else if (m.t === 'error') { setState('error'); status(`Error: ${m.code}`); }
-  };
+  function connect() {
+    const sock = ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+    sock.onopen = join;
+    sock.onclose = () => {
+      if (ws !== sock) return;
+      cleanup(); setState('error');
+      $('again').hidden = banned; $('again').textContent = 'Reconnect';
+      if (!banned) status('Connection lost. Check your internet, then tap Reconnect.');
+    };
+    sock.onmessage = (e) => {
+      const m = JSON.parse(e.data);
+      if (m.t === 'matched') onMatched(m);
+      else if (m.t === 'signal') onSignal(m);
+      else if (m.t === 'ended' && m.matchId === matchId) end();
+      else if (m.t === 'error' && m.code === 'banned') { banned = true; cleanup(); setState('error'); status("You're temporarily blocked after reports from other users. Please try again later."); }
+      else if (m.t === 'error') status(m.code === 'rate_limited' ? 'You are going too fast. Wait a moment and try again.' : `Error: ${m.code}`);
+    };
+  }
+  connect();
 }

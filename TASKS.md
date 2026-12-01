@@ -109,6 +109,6 @@ web files, so they run in order (deps chain). Existing e2e selectors (#start, #n
 - [x] T25 Chat: bottom sheet + unread badge on mobile, sidebar on desktop (deps: T24)
   - area: web
   - done-when: `npm run e2e` mobile: badge appears on incoming message, open sheet, send, input stays in viewport; desktop: chat visible without a toggle; chat.spec passes
-- [ ] T26 Status and error screens: camera denied help, banned, rate limited, Reconnect (deps: T25)
+- [x] T26 Status and error screens: camera denied help, banned, rate limited, Reconnect (deps: T25)
   - area: web
   - done-when: `npm run e2e` camera permission denied → help text shown; server socket closed → Reconnect button rejoins; status element has aria-live
