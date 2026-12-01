@@ -50,6 +50,7 @@ export class Matcher {
     return out;
   }
 
+  get queued() { return this.waiting.size; }
   partnerOf(id: string): string | undefined { return this.partner.get(id); }
 
   // Leave queue/call. Returns the abandoned partner (now idle) or null.

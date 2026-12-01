@@ -8,6 +8,7 @@ import { parse } from './protocol.ts';
 import { Matcher, type Pref } from './matcher.ts';
 import { SocketLimiter, NextLimiter, ipHash, clientIp } from './limits.ts';
 import { iceServers } from './turn.ts';
+import { log } from './log.ts';
 import { Reports, identity, type Identity } from './safety.ts';
 
 export type Opts = { dataDir?: string; now?: () => number };
@@ -19,24 +20,28 @@ const TYPES: Record<string, string> = {
 };
 
 export function createServer(opts: Opts = {}): http.Server {
+  let metrics = () => '';
   const server = http.createServer(async (req, res) => {
     try {
       const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
       if (path === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }).end('ok'); return; }
+      if (path === '/metrics') { res.writeHead(200, { 'content-type': 'text/plain; version=0.0.4' }).end(metrics()); return; }
       if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
       const file = normalize(join(WEB, path === '/' ? 'index.html' : path));
       if (!file.startsWith(WEB.endsWith(sep) ? WEB : WEB + sep)) { res.writeHead(403).end(); return; }
       const body = await readFile(file);
       res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(body);
-    } catch {
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'ENOENT') log('error', 'http error', { err: String(e) });
       res.writeHead(404).end('not found');
     }
   });
-  attachSignaling(server, new Reports(opts.dataDir, opts.now), opts.now);
+  metrics = attachSignaling(server, new Reports(opts.dataDir, opts.now), opts.now);
   return server;
 }
 
-function attachSignaling(server: http.Server, reports: Reports, now: () => number = Date.now) {
+function attachSignaling(server: http.Server, reports: Reports, now: () => number = Date.now): () => string {
+  let matches = 0, reported = 0;
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
   const matcher = new Matcher();
   const prefs = new Map<string, Pref>();
@@ -51,6 +56,7 @@ function attachSignaling(server: http.Server, reports: Reports, now: () => numbe
   const matched = ([a, b]: [string, string]) => { // a = earlier waiter = initiator
     const matchId = randomUUID();
     matchIds.set(a, matchId).set(b, matchId);
+    matches++; log('info', 'match created', { matchId });
     send(socks.get(a), { t: 'matched', matchId, initiator: true, ice: iceServers(process.env, now) });
     send(socks.get(b), { t: 'matched', matchId, initiator: false, ice: iceServers(process.env, now) });
   };
@@ -65,7 +71,7 @@ function attachSignaling(server: http.Server, reports: Reports, now: () => numbe
     if (!sockLimit.acquire(h)) { send(ws, { t: 'error', code: 'rate_limited' }); ws.close(); return; }
     const id = randomUUID();
     socks.set(id, ws); idents.set(id, [h]);
-    ws.on('error', () => {}); // e.g. oversized message: ws closes with 1009
+    ws.on('error', (e) => log('error', 'ws error', { err: e.message })); // e.g. oversized message: ws closes with 1009
     ws.on('message', (raw) => {
       const m = parse(String(raw));
       if (!m) { send(ws, { t: 'error', code: 'bad_request' }); return; }
@@ -78,10 +84,11 @@ function attachSignaling(server: http.Server, reports: Reports, now: () => numbe
       } else if (m.t === 'report' && m.matchId === mid) {
         const partner = matcher.partnerOf(id)!;
         reports.add(mid, idents.get(id)!, idents.get(partner)!, m.reason);
+        reported++; log('info', 'report', { matchId: mid, reasonLength: m.reason.length });
         matchIds.delete(id);
         ended(matcher.leave(id), mid, 'report');
         const pi = idents.get(partner)!;
-        if (reports.banned(pi)) { send(socks.get(partner), { t: 'error', code: 'banned' }); socks.get(partner)?.close(); }
+        if (reports.banned(pi)) { log('info', 'ban', { matchId: mid }); send(socks.get(partner), { t: 'error', code: 'banned' }); socks.get(partner)?.close(); }
       } else if (m.t === 'leave') { matchIds.delete(id); ended(matcher.leave(id), mid, 'leave'); }
       else if (m.t === 'next' && !nextLimit.allow(id)) send(ws, { t: 'error', code: 'rate_limited' });
       else if (m.t === 'next' && m.matchId === mid) {
@@ -100,10 +107,12 @@ function attachSignaling(server: http.Server, reports: Reports, now: () => numbe
       ended(matcher.disconnect(id), mid, 'disconnect');
     });
   });
+  const g = (n: string, v: number, t = 'gauge') => `# TYPE ${n} ${t}\n${n} ${v}\n`;
+  return () => g('online', socks.size) + g('queued', matcher.queued) + g('matches_total', matches, 'counter') + g('reports_total', reported, 'counter');
 }
 
 export function start(port = Number(process.env.PORT ?? 3000), opts: Opts = {}): Promise<http.Server> {
-  return new Promise((resolve) => { const s = createServer(opts).listen(port, () => resolve(s)); });
+  return new Promise((resolve) => { const s = createServer(opts).listen(port, () => { log('info', 'server start', { port }); resolve(s); }); });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await start();

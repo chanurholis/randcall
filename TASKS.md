@@ -78,7 +78,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - area: ops
   - done-when: `docker compose config -q` exits 0 and `docker build .` succeeds
   - note: docker not installed on this machine; done-when needs docker
-- [ ] T17 Metrics + JSON logs (deps: T07)
+- [x] T17 Metrics + JSON logs (deps: T07)
   - area: ops
   - done-when: `npm test` /metrics exposes online, queued, matches_total, reports_total
 

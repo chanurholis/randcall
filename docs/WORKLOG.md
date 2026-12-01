@@ -17,3 +17,4 @@ One line per finished task, appended by `/sprint`. Details live in the commit.
 - 2026-12-01 T09: P2P text chat over DataChannel, textContent only, 500-char cap
 - 2026-12-01 T14: admin CLI (reports/ban/unban), bans.jsonl hot-reloaded, malformed lines skipped
 - 2026-12-01 T15: per-peer TURN REST credentials (HMAC-SHA1, 1 h TTL) in matched.ice; STUN-only without TURN_SECRET
+- 2026-12-01 T17: Prometheus /metrics (online, queued, matches_total, reports_total), JSON logs without PII
