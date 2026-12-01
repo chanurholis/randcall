@@ -61,7 +61,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - area: safety
   - do: reports.jsonl, ≥3 distinct reporters/24h → 24h ban, hashed IP + device id
   - done-when: `npm test` covers report recording, ban threshold, banned socket closed
-- [~] T14 Admin CLI: list reports, ban, unban (deps: T13)
+- [x] T14 Admin CLI: list reports, ban, unban (deps: T13)
   - area: safety
   - done-when: `npm test` covers the CLI on a temp data dir
 

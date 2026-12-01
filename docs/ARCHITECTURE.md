@@ -52,7 +52,8 @@ Glare is avoided by design: only the initiator offers.
 - **Rate limits**: `next` at most 1 per 2 s; max concurrent sockets per IP hash.
 - **Reports**: append-only `data/reports.jsonl` `{ts, matchId, reporter, reported, reason}`.
   ≥3 distinct reporters within 24 h → ban 24 h. Banned sockets get `error banned` and are closed.
-- **Admin**: CLI script to list reports and ban/unban (no web panel until needed).
+- **Admin**: `node scripts/admin.ts reports [--since 24h] | ban <identity> [hours≤8760] | unban <identity>`.
+  Events append to `data/bans.jsonl` `{ts, action, identity, until?}`; the server picks them up within ~1 s, no restart.
 - Later (own task when traffic justifies): client-side NSFW frame classifier, blur-until-clear.
 
 ## TURN
