@@ -4,7 +4,7 @@ Status: `[ ]` todo · `[~]` doing · `[x]` done · `[!]` blocked. Change status 
 Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an executable check).
 
 ## M0 Foundation
-- [ ] T01 Scaffold npm project
+- [x] T01 Scaffold npm project
   - area: ops
   - do: package.json (type module, engines node>=24, dep `ws`), scripts test/start/e2e, .gitignore, one smoke test
   - done-when: `npm test` exits 0
