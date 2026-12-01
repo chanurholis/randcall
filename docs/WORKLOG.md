@@ -23,3 +23,4 @@ One line per finished task, appended by `/sprint`. Details live in the commit.
 - 2026-12-02 T20: client keeps randomUUID deviceId in localStorage, sent on every join; e2e checks reload
 - 2026-12-02 T22: style.css grid layout, body[data-state] screens, e2e layout checks on mobile+desktop
 - 2026-12-02 T23: orientation-based ideal camera constraints, remote contain, PiP follows own aspect; controls under video
+- 2026-12-02 T24: Report dialog (3 reasons), mic/cam toggles, keys →/N Next, Esc Stop, Enter chat

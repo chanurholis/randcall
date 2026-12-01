@@ -26,7 +26,7 @@ function run(stream) {
     clearTimeout(disconnectTimer);
     pc?.close(); pc = chat = null; pending = []; matchId = null;
     $('remote').srcObject = null;
-    $('log').textContent = ''; $('chat').hidden = true;
+    $('log').textContent = ''; $('chat').hidden = true; $('reasons').hidden = true; $('report').disabled = true;
   };
   const show = (who, text) => { const d = document.createElement('div'); d.textContent = `${who}: ${text}`; $('log').append(d); };
   const setChat = (ch) => {
@@ -39,6 +39,29 @@ function run(stream) {
     const t = $('msg').value.trim().slice(0, 500);
     if (!t || chat?.readyState !== 'open') return;
     chat.send(t); show('You', t); $('msg').value = '';
+  };
+  const reasons = $('reasons');
+  $('report').onclick = () => { reasons.hidden = false; };
+  $('cancel').onclick = () => { reasons.hidden = true; };
+  reasons.querySelectorAll('[data-reason]').forEach((b) => b.onclick = () => {
+    reasons.hidden = true;
+    if (!matchId) return;
+    send({ t: 'report', matchId, reason: b.dataset.reason });
+    cleanup(); join(); // server ends the match without requeueing the reporter
+  });
+  for (const [id, kind, label] of [['mic', 'getAudioTracks', 'Mic'], ['cam', 'getVideoTracks', 'Cam']]) {
+    $(id).onclick = () => {
+      const on = $(id).getAttribute('aria-pressed') !== 'true';
+      stream[kind]().forEach((t) => { t.enabled = on; });
+      $(id).setAttribute('aria-pressed', on); $(id).textContent = `${label} ${on ? 'on' : 'off'}`;
+    };
+  }
+  document.onkeydown = (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!['searching', 'connecting', 'call'].includes(document.body.dataset.state)) return;
+    if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'n') $('next').click();
+    else if (e.key === 'Escape') $('stop').click();
+    else if (e.key === 'Enter' && !$('chat').hidden) { e.preventDefault(); $('msg').focus(); }
   };
   const end = () => { cleanup(); join(); };
   // server requeues the sender on next; do not join again (join is a no-op while paired)
@@ -60,7 +83,7 @@ function run(stream) {
     pc.onconnectionstatechange = () => {
       if (matchId !== id) return;
       clearTimeout(disconnectTimer);
-      if (pc.connectionState === 'connected') { setState('call'); status('Connected'); }
+      if (pc.connectionState === 'connected') { setState('call'); $('report').disabled = false; status('Connected'); }
       if (pc.connectionState === 'failed') recover();
       if (pc.connectionState === 'disconnected') disconnectTimer = setTimeout(() => matchId === id && recover(), 5000);
     };

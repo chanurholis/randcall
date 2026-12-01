@@ -16,7 +16,10 @@ body { display: grid; height: 100dvh; grid-template: "stage side" 1fr "controls 
 #stage { grid-area: stage; position: relative; min-height: 0; background: #000; }
 #remote { width: 100%; height: 100%; object-fit: contain; }
 #local { position: absolute; top: 12px; right: 12px; width: 20%; aspect-ratio: 4 / 3; object-fit: contain; transform: scaleX(-1); background: #222; border-radius: 8px; }
-#controls { grid-area: controls; display: flex; gap: 12px; padding: 12px; justify-content: center; }
+#controls { grid-area: controls; display: flex; gap: 6px; padding: 12px 6px; justify-content: center; }
+#controls button { flex: 1; min-width: 0; padding: 0 4px; }
+#controls button[aria-pressed=false] { background: #555; text-decoration: line-through; }
+#reasons { position: fixed; z-index: 10; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(320px, 90vw); display: flex; flex-direction: column; gap: 8px; padding: 16px; background: #222; border-radius: 12px; }
 #next { flex: 2; max-width: 280px; min-height: 56px; background: #2a7; }
 #stop { background: #c33; }
 #again { background: #2a7; }
@@ -29,7 +32,7 @@ body { display: grid; height: 100dvh; grid-template: "stage side" 1fr "controls 
   body { grid-template: "stage" 1fr "controls" auto / 1fr; }
   #side { grid-area: stage; }
   #local { width: 28vw; }
-  #next { flex: 1; max-width: none; }
+  #next { max-width: none; }
   #side { align-self: end; max-height: 40dvh; background: #000a; z-index: 1; }
 }
 
@@ -37,6 +40,6 @@ body { display: grid; height: 100dvh; grid-template: "stage side" 1fr "controls 
 body[data-state=consent] :is(#stage, #controls, #side),
 body:not([data-state=consent]) #consent { display: none; }
 body:not([data-state=stopped]):not([data-state=error]) #again,
-body:is([data-state=stopped], [data-state=error]) :is(#stop, #next),
+body:is([data-state=stopped], [data-state=error]) :is(#stop, #next, #report, #mic, #cam),
 body:not(:is([data-state=connecting], [data-state=call])) #side { display: none; }
 body:not(:is([data-state=connecting], [data-state=call])) #local { visibility: hidden; }

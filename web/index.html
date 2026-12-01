@@ -17,7 +17,16 @@
 <div id="controls">
   <button id="stop">Stop</button>
   <button id="next">Next</button>
+  <button id="report" disabled>Report</button>
+  <button id="mic" aria-pressed="true">Mic on</button>
+  <button id="cam" aria-pressed="true">Cam on</button>
   <button id="again">Start again</button>
+</div>
+<div id="reasons" hidden role="dialog" aria-label="Report reason">
+  <button data-reason="nudity">Nudity</button>
+  <button data-reason="harassment">Harassment</button>
+  <button data-reason="spam">Spam</button>
+  <button id="cancel">Cancel</button>
 </div>
 <aside id="side">
   <div id="log"></div>

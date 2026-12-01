@@ -103,7 +103,7 @@ web files, so they run in order (deps chain). Existing e2e selectors (#start, #n
 - [x] T23 Proportional camera: orientation-based ideal constraints, remote contain, local PiP (deps: T22)
   - area: rtc
   - done-when: `npm run e2e` both viewports in call: remote video has object-fit contain and sits fully in the viewport above the controls; local PiP box aspect within 3% of its videoWidth/videoHeight; mobile track settings are portrait (height > width)
-- [ ] T24 Controls: Report with 3 reasons, mic/cam toggles, desktop keys (deps: T23)
+- [x] T24 Controls: Report with 3 reasons, mic/cam toggles, desktop keys (deps: T23)
   - area: web
   - done-when: `npm run e2e` A reports → B gets ended reason report and A is searching again; mic/cam toggles flip track.enabled; `→` triggers Next on desktop
 - [ ] T25 Chat: bottom sheet + unread badge on mobile, sidebar on desktop (deps: T24)
