@@ -1,0 +1,16 @@
+import { defineConfig } from '@playwright/test';
+
+const PORT = 3100;
+export default defineConfig({
+  testDir: 'e2e',
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
+    permissions: ['camera', 'microphone'],
+  },
+  webServer: {
+    command: 'node server/index.ts',
+    env: { PORT: String(PORT) },
+    url: `http://localhost:${PORT}/healthz`,
+  },
+});

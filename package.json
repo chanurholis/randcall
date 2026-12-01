@@ -2,11 +2,18 @@
   "name": "randcall",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "test": "node --test",
     "start": "node server/index.ts",
-    "e2e": "echo 'Playwright arrives in T04' && exit 1"
+    "e2e": "playwright test"
   },
-  "dependencies": { "ws": "^8.18.0" }
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
 }
