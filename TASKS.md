@@ -96,7 +96,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
 ## M7 UI/UX (responsive mobile + desktop; see ARCHITECTURE.md "UI/UX")
 Shared e2e viewports: mobile 390×844 (`isMobile`, `hasTouch`) and desktop 1280×800. Tasks touch the same
 web files, so they run in order (deps chain). Existing e2e selectors (#start, #next, #stop, #msg…) stay.
-- [ ] T22 Layout shell: style.css, body[data-state] screens, consent screen (deps: T20)
+- [x] T22 Layout shell: style.css, body[data-state] screens, consent screen (deps: T20)
   - area: web
   - do: web/style.css; JS sets body data-state (consent|searching|connecting|call|stopped|error) instead of toggling hidden
   - done-when: `npm run e2e` new spec, both viewports, each state: no horizontal scroll, every visible button ≥44px tall and inside the viewport; all old specs pass

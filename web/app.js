@@ -1,13 +1,14 @@
 const $ = (id) => document.getElementById(id);
 const status = (s) => { $('status').textContent = s; };
+const setState = (s) => { document.body.dataset.state = s; };
 $('agree').onchange = (e) => { $('start').disabled = !e.target.checked; };
 $('start').onclick = async () => {
-  $('consent').hidden = true;
+  setState('searching');
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: true });
     $('local').srcObject = stream;
     run(stream);
-  } catch { status('Camera/microphone required'); $('consent').hidden = false; }
+  } catch { status('Camera/microphone required'); setState('consent'); }
 };
 
 function run(stream) {
@@ -15,7 +16,7 @@ function run(stream) {
   const send = (m) => ws.readyState === 1 && ws.send(JSON.stringify(m));
   let mem = crypto.randomUUID();
   const deviceId = () => { try { return localStorage.deviceId ||= mem; } catch { return mem; } };
-  const join = () => { status('Looking for someone...'); send({ t: 'join', consent: true, deviceId: deviceId() }); };
+  const join = () => { setState('searching'); status('Looking for someone...'); send({ t: 'join', consent: true, deviceId: deviceId() }); };
   let matchId = null, pc = null, chat = null, pending = [], disconnectTimer;
 
   const cleanup = () => {
@@ -38,12 +39,12 @@ function run(stream) {
   };
   const end = () => { cleanup(); join(); };
   // server requeues the sender on next; do not join again (join is a no-op while paired)
-  const next = () => { if (!matchId) return; send({ t: 'next', matchId }); cleanup(); status('Looking for someone...'); };
+  const next = () => { if (!matchId) return; send({ t: 'next', matchId }); cleanup(); setState('searching'); status('Looking for someone...'); };
   // ICE failure: leave+join is not rate-limited, unlike next
   const recover = () => { send({ t: 'leave' }); end(); };
   $('next').onclick = next;
-  $('stop').onclick = () => { send({ t: 'leave' }); cleanup(); $('call').hidden = true; $('again').hidden = false; status('Stopped'); };
-  $('again').onclick = () => { $('again').hidden = true; $('call').hidden = false; join(); };
+  $('stop').onclick = () => { send({ t: 'leave' }); cleanup(); setState('stopped'); status('Stopped'); };
+  $('again').onclick = join;
 
   async function onMatched(m) {
     cleanup();
@@ -56,7 +57,7 @@ function run(stream) {
     pc.onconnectionstatechange = () => {
       if (matchId !== id) return;
       clearTimeout(disconnectTimer);
-      if (pc.connectionState === 'connected') status('Connected');
+      if (pc.connectionState === 'connected') { setState('call'); status('Connected'); }
       if (pc.connectionState === 'failed') recover();
       if (pc.connectionState === 'disconnected') disconnectTimer = setTimeout(() => matchId === id && recover(), 5000);
     };
@@ -65,7 +66,8 @@ function run(stream) {
       await pc.setLocalDescription(await pc.createOffer());
       send({ t: 'signal', matchId: id, data: { sdp: pc.localDescription } });
     } else pc.ondatachannel = (e) => setChat(e.channel);
-    status('Matched, connecting...');  }
+    setState('connecting'); status('Matched, connecting...');
+  }
 
   async function onSignal(m) {
     if (!pc || m.matchId !== matchId) return;
@@ -82,14 +84,13 @@ function run(stream) {
     }
   }
 
-  $('call').hidden = false;
   ws.onopen = join;
-  ws.onclose = () => { cleanup(); status('Disconnected'); };
+  ws.onclose = () => { cleanup(); setState('error'); status('Disconnected'); };
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data);
     if (m.t === 'matched') onMatched(m);
     else if (m.t === 'signal') onSignal(m);
     else if (m.t === 'ended' && m.matchId === matchId) end();
-    else if (m.t === 'error') status(`Error: ${m.code}`);
+    else if (m.t === 'error') { setState('error'); status(`Error: ${m.code}`); }
   };
 }
