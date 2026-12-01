@@ -8,7 +8,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - area: ops
   - do: package.json (type module, engines node>=24, dep `ws`), scripts test/start/e2e, .gitignore, one smoke test
   - done-when: `npm test` exits 0
-- [ ] T02 HTTP server: static web/ + GET /healthz (deps: T01)
+- [x] T02 HTTP server: static web/ + GET /healthz (deps: T01)
   - area: server
   - done-when: `npm test` includes a test that /healthz returns 200 and / serves web/index.html
 
