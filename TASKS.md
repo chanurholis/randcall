@@ -38,10 +38,10 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - note: bug from T05: on ICE failed/disconnected client re-sends join while server still pairs it (join is no-op when paired → stuck). Send next {matchId} instead; e2e covers it
 
 ## M3 Chat and preferences
-- [ ] T09 Text chat over RTCDataChannel (deps: T08)
+- [~] T09 Text chat over RTCDataChannel (deps: T08)
   - area: rtc
   - done-when: `npm run e2e` message typed on page A appears on page B
-- [ ] T10 lang/country preference with 10 s fallback (deps: T07)
+- [~] T10 lang/country preference with 10 s fallback (deps: T07)
   - area: server
   - done-when: `npm test` unit tests for preferred match and fallback (fake timers)
 
@@ -61,7 +61,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - area: safety
   - do: reports.jsonl, ≥3 distinct reporters/24h → 24h ban, hashed IP + device id
   - done-when: `npm test` covers report recording, ban threshold, banned socket closed
-- [ ] T14 Admin CLI: list reports, ban, unban (deps: T13)
+- [~] T14 Admin CLI: list reports, ban, unban (deps: T13)
   - area: safety
   - done-when: `npm test` covers the CLI on a temp data dir
 
