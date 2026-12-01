@@ -2,6 +2,9 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { randomUUID } from 'node:crypto';
+import { WebSocketServer, type WebSocket } from 'ws';
+import { parse } from './protocol.ts';
 
 const WEB = fileURLToPath(new URL('../web/', import.meta.url));
 const TYPES: Record<string, string> = {
@@ -10,7 +13,7 @@ const TYPES: Record<string, string> = {
 };
 
 export function createServer(): http.Server {
-  return http.createServer(async (req, res) => {
+  const server = http.createServer(async (req, res) => {
     try {
       const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
       if (path === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }).end('ok'); return; }
@@ -22,6 +25,33 @@ export function createServer(): http.Server {
     } catch {
       res.writeHead(404).end('not found');
     }
+  });
+  attachSignaling(server);
+  return server;
+}
+
+// Temporary pairing (T06/T07 replace with matcher): first two sockets are matched, rest idle.
+function attachSignaling(server: http.Server) {
+  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
+  const peers = new Map<WebSocket, { matchId: string; other: WebSocket }>();
+  let waiting: WebSocket | null = null;
+  wss.on('connection', (ws) => {
+    if (!waiting) waiting = ws;
+    else {
+      const matchId = randomUUID(), other = waiting;
+      waiting = null;
+      peers.set(ws, { matchId, other }); peers.set(other, { matchId, other: ws });
+      other.send(JSON.stringify({ t: 'matched', matchId, initiator: true, ice: [] }));
+      ws.send(JSON.stringify({ t: 'matched', matchId, initiator: false, ice: [] }));
+    }
+    ws.on('error', () => {}); // e.g. oversized message: ws closes with 1009
+    ws.on('message', (raw) => {
+      const m = parse(String(raw));
+      if (!m) { ws.send(JSON.stringify({ t: 'error', code: 'bad_request' })); return; }
+      const p = peers.get(ws);
+      if (m.t === 'signal' && p && m.matchId === p.matchId) p.other.send(JSON.stringify(m));
+    });
+    ws.on('close', () => { if (waiting === ws) waiting = null; peers.delete(ws); });
   });
 }
 

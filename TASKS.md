@@ -13,7 +13,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - done-when: `npm test` includes a test that /healthz returns 200 and / serves web/index.html
 
 ## M1 One-to-one call
-- [~] T03 WS signaling: protocol module + relay `signal` within a match (deps: T02)
+- [x] T03 WS signaling: protocol module + relay `signal` within a match (deps: T02)
   - area: server
   - do: server/protocol.ts validates messages; temporary pairing = first two sockets
   - done-when: `npm test` integration test with 2 ws clients, signal relayed, foreign matchId dropped
