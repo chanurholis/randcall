@@ -45,7 +45,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - area: server
   - done-when: `npm test` unit tests for preferred match and fallback (fake timers)
 
-- [ ] T19 Client recovers from ICE failure without hitting next rate limit (deps: T08, T12)
+- [~] T19 Client recovers from ICE failure without hitting next rate limit (deps: T08, T12)
   - area: rtc
   - do: on ICE failed/disconnected send `leave` then `join` (not rate-limited) instead of `next`
   - done-when: `npm run e2e` simulated ICE failure right after Next ends with the page live or queued, no manual Stop
@@ -71,7 +71,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - done-when: `npm run e2e` join frame carries the same deviceId after reload
 
 ## M5 Production
-- [ ] T15 TURN credentials in `matched.ice` (deps: T07)
+- [~] T15 TURN credentials in `matched.ice` (deps: T07)
   - area: rtc
   - done-when: `npm test` checks HMAC credential against a known vector
 - [!] T16 Dockerfile + compose (app, coturn, caddy) (deps: T15)
