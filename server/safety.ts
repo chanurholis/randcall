@@ -27,9 +27,9 @@ export class Reports {
     mkdirSync(dir, { recursive: true });
     this.file = join(dir, 'reports.jsonl');
     this.bansFile = join(dir, 'bans.jsonl');
-    try {
-      for (const l of readFileSync(this.file, 'utf8').split('\n')) if (l) this.recs.push(JSON.parse(l));
-    } catch { /* no file yet */ }
+    let txt = '';
+    try { txt = readFileSync(this.file, 'utf8'); } catch { /* no file yet */ }
+    for (const l of txt.split('\n')) if (l) try { const r = JSON.parse(l); if (r?.reported && r.reporter) this.recs.push(r); } catch { /* skip bad line */ }
   }
   add(matchId: string, reporter: Identity, reported: Identity, reason: string) {
     const r = { ts: this.now(), matchId, reporter, reported, reason: reason.slice(0, 100) };

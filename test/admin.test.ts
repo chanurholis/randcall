@@ -49,3 +49,13 @@ test('admin: default since, hours bounds, bad lines skipped', async () => {
   assert.equal(r.banned(['ipB']), true);
   assert.equal(r.banned(['ipQ']), false);
 });
+
+test('reports: bad line in reports.jsonl does not drop later reports', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'rc-'));
+  const w = new Reports(dir);
+  w.add('m1', identity('ip1'), identity('ipX'), 'x');
+  appendFileSync(join(dir, 'reports.jsonl'), '{bad\nnull\n');
+  w.add('m2', identity('ip2'), identity('ipX'), 'x');
+  w.add('m3', identity('ip3'), identity('ipX'), 'x');
+  assert.equal(new Reports(dir).banned(identity('ipX')), true);
+});
