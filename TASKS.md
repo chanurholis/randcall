@@ -100,7 +100,7 @@ web files, so they run in order (deps chain). Existing e2e selectors (#start, #n
   - area: web
   - do: web/style.css; JS sets body data-state (consent|searching|connecting|call|stopped|error) instead of toggling hidden
   - done-when: `npm run e2e` new spec, both viewports, each state: no horizontal scroll, every visible button ≥44px tall and inside the viewport; all old specs pass
-- [ ] T23 Proportional camera: orientation-based ideal constraints, remote contain, local PiP (deps: T22)
+- [x] T23 Proportional camera: orientation-based ideal constraints, remote contain, local PiP (deps: T22)
   - area: rtc
   - done-when: `npm run e2e` both viewports in call: remote video has object-fit contain and sits fully in the viewport above the controls; local PiP box aspect within 3% of its videoWidth/videoHeight; mobile track settings are portrait (height > width)
 - [ ] T24 Controls: Report with 3 reasons, mic/cam toggles, desktop keys (deps: T23)

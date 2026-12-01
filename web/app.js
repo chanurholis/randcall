@@ -1,11 +1,14 @@
 const $ = (id) => document.getElementById(id);
 const status = (s) => { $('status').textContent = s; };
+const portrait = () => matchMedia('(orientation: portrait)').matches;
+const fitPip = () => { const v = $('local'); if (v.videoWidth) v.style.aspectRatio = `${v.videoWidth} / ${v.videoHeight}`; };
+$('local').onloadedmetadata = $('local').onresize = fitPip;
 const setState = (s) => { document.body.dataset.state = s; };
 $('agree').onchange = (e) => { $('start').disabled = !e.target.checked; };
 $('start').onclick = async () => {
   setState('searching');
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: true });
+    const stream = await navigator.mediaDevices.getUserMedia({ video: portrait() ? { width: { ideal: 480 }, height: { ideal: 640 } } : { width: { ideal: 640 }, height: { ideal: 480 } }, audio: true });
     $('local').srcObject = stream;
     run(stream);
   } catch { status('Camera/microphone required'); setState('consent'); }

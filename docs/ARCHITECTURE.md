@@ -69,7 +69,7 @@ Plain CSS in `web/style.css` (grid, `aspect-ratio`, `dvh`, media queries); no fr
 |---|---|---|
 | Remote video | fills the screen (`100dvh`) | left stage, takes the remaining width |
 | Local video | picture-in-picture, top-right, ~28vw | picture-in-picture inside the stage, ~20% |
-| Controls | bottom bar over the video: Stop · **Next** · Report · Mic · Cam | under the stage, same order |
+| Controls | bottom bar under the video (never covers the partner): Stop · **Next** · Report · Mic · Cam | under the stage, same order |
 | Chat | toggle → bottom sheet over the video, unread badge | right sidebar 360px, always visible |
 
 **Proportional camera**

@@ -41,6 +41,18 @@ for (const [name, opts] of Object.entries(views)) {
       await check('connecting'); // signaling is held, so page stays here
       release();
       await check('call');
+      const m = await page.evaluate(() => {
+        const r = (id: string) => document.getElementById(id)!;
+        const rv = r('remote') as HTMLVideoElement, lv = r('local') as HTMLVideoElement;
+        const rb = rv.getBoundingClientRect(), lb = lv.getBoundingClientRect(), cb = r('controls').getBoundingClientRect();
+        const t = (lv.srcObject as MediaStream).getVideoTracks()[0].getSettings();
+        return { fit: getComputedStyle(rv).objectFit, inView: rb.left >= 0 && rb.top >= 0 && rb.right <= innerWidth && rb.bottom <= cb.top + 1,
+          pip: lb.width / lb.height, vid: lv.videoWidth / lv.videoHeight, tw: t.width!, th: t.height! };
+      });
+      expect(m.fit).toBe('contain');
+      expect(m.inView).toBe(true);
+      expect(Math.abs(m.pip / m.vid - 1)).toBeLessThan(0.03);
+      if (opts.isMobile) expect(m.th).toBeGreaterThan(m.tw);
       await page.click('#stop');
       await check('stopped');
       await page.close();
