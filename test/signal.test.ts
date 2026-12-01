@@ -73,3 +73,17 @@ test('ws: A next -> A and C matched, B re-queued', async () => {
     d.close();
   } finally { a.close(); b.close(); c.close(); s.close(); }
 });
+
+test('ws: join without consent → bad_request', async () => {
+  const s = await start(0);
+  const w = new WebSocket(`ws://127.0.0.1:${(s.address() as AddressInfo).port}/ws`);
+  try {
+    await new Promise((r) => w.once('open', r));
+    const er = next(w);
+    w.send(JSON.stringify({ t: 'join' }));
+    assert.deepEqual(await er, { t: 'error', code: 'bad_request' });
+    const er2 = next(w);
+    w.send(JSON.stringify({ t: 'join', consent: false }));
+    assert.equal((await er2).code, 'bad_request');
+  } finally { w.close(); s.close(); }
+});
