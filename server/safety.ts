@@ -18,7 +18,7 @@ export class Reports {
   private file: string;
   private now: () => number;
   private bansFile: string;
-  private bansMtime = -1;
+  private bansMtime = '';
   private bansChecked = 0;
   /** manual events by identity key: last ban/unban wins; unban also voids earlier reports */
   private manual = new Map<string, { action: string; ts: number; until?: number }>();
@@ -53,13 +53,13 @@ export class Reports {
     const t = Date.now();
     if (t - this.bansChecked < 1000) return;
     this.bansChecked = t;
-    let m: number;
-    try { m = statSync(this.bansFile).mtimeMs; } catch { return; }
+    let m: string;
+    try { const st = statSync(this.bansFile); m = st.mtimeMs + ':' + st.size; } catch { return; }
     if (m === this.bansMtime) return;
     this.bansMtime = m;
     this.manual.clear();
     try {
-      for (const l of readFileSync(this.bansFile, 'utf8').split('\n')) if (l) { const e = JSON.parse(l); this.manual.set(e.identity, e); }
+      for (const l of readFileSync(this.bansFile, 'utf8').split('\n')) if (l) try { const e = JSON.parse(l); this.manual.set(e.identity, e); } catch { /* skip bad line */ }
     } catch { /* keep what parsed */ }
   }
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, appendFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -34,4 +34,18 @@ test('admin: reports list, ban/unban honored live, unban overrides threshold', a
 
   const out = execFileSync('node', ['scripts/admin.ts', 'ban', 'ipZ'], { env: { ...process.env, DATA_DIR: dir } });
   assert.match(out.toString(), /banned ipZ for 24h/);
+});
+
+test('admin: default since, hours bounds, bad lines skipped', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'rc-'));
+  new Reports(dir).add('mA', identity('ip1'), identity('ipX'), 'x');
+  assert.match(run(['reports'], dir), /mA reported=ipX/);
+  for (const h of ['Infinity', '0', '-1', 'abc', '9000']) assert.throws(() => run(['ban', 'ipQ', h], dir), /hours/);
+  run(['ban', 'ipA'], dir);
+  appendFileSync(join(dir, 'bans.jsonl'), 'null\n{bad\n');
+  run(['ban', 'ipB'], dir);
+  const r = new Reports(dir);
+  assert.equal(r.banned(['ipA']), true);
+  assert.equal(r.banned(['ipB']), true);
+  assert.equal(r.banned(['ipQ']), false);
 });

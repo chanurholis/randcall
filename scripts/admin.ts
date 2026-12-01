@@ -5,16 +5,18 @@ import { join } from 'node:path';
 export function run(argv: string[], dir = process.env.DATA_DIR ?? 'data', now = Date.now()): string {
   const [cmd, a, b] = argv;
   if (cmd === 'reports') {
-    const m = /^(\d+)([hd])$/.exec(argv[argv.indexOf('--since') + 1] ?? '');
-    const since = now - (m ? +m[1] * (m[2] === 'd' ? 24 : 1) * 3600e3 : now);
+    const i = argv.indexOf('--since');
+    const m = /^(\d+)([hd])$/.exec(i < 0 ? '24h' : argv[i + 1] ?? '');
+    if (!m) throw new Error('--since expects e.g. 24h or 7d');
+    const since = now - +m[1] * (m[2] === 'd' ? 24 : 1) * 3600e3;
     let lines: string[] = [];
     try { lines = readFileSync(join(dir, 'reports.jsonl'), 'utf8').split('\n').filter(Boolean); } catch { /* none */ }
-    return lines.map((l) => JSON.parse(l)).filter((r) => r.ts > since)
+    return lines.map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((r) => r?.ts > since)
       .map((r) => `${new Date(r.ts).toISOString()} ${r.matchId} reported=${r.reported.join(',')} reporter=${r.reporter[0]} ${r.reason}`).join('\n');
   }
   if ((cmd === 'ban' || cmd === 'unban') && a) {
     const hours = b === undefined ? 24 : Number(b);
-    if (!(hours > 0)) throw new Error('hours must be > 0');
+    if (!Number.isFinite(hours) || hours <= 0 || hours > 8760) throw new Error('hours must be in (0, 8760]');
     mkdirSync(dir, { recursive: true });
     const ev = cmd === 'ban' ? { ts: now, action: 'ban', identity: a, until: now + hours * 3600e3 } : { ts: now, action: 'unban', identity: a };
     appendFileSync(join(dir, 'bans.jsonl'), JSON.stringify(ev) + '\n');
