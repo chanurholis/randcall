@@ -37,6 +37,8 @@ function run(stream) {
   const end = () => { cleanup(); join(); };
   // server requeues the sender on next; do not join again (join is a no-op while paired)
   const next = () => { if (!matchId) return; send({ t: 'next', matchId }); cleanup(); status('Looking for someone...'); };
+  // ICE failure: leave+join is not rate-limited, unlike next
+  const recover = () => { send({ t: 'leave' }); end(); };
   $('next').onclick = next;
   $('stop').onclick = () => { send({ t: 'leave' }); cleanup(); $('call').hidden = true; $('again').hidden = false; status('Stopped'); };
   $('again').onclick = () => { $('again').hidden = true; $('call').hidden = false; join(); };
@@ -53,8 +55,8 @@ function run(stream) {
       if (matchId !== id) return;
       clearTimeout(disconnectTimer);
       if (pc.connectionState === 'connected') status('Connected');
-      if (pc.connectionState === 'failed') next();
-      if (pc.connectionState === 'disconnected') disconnectTimer = setTimeout(() => matchId === id && next(), 5000);
+      if (pc.connectionState === 'failed') recover();
+      if (pc.connectionState === 'disconnected') disconnectTimer = setTimeout(() => matchId === id && recover(), 5000);
     };
     if (m.initiator) {
       setChat(pc.createDataChannel('chat'));
