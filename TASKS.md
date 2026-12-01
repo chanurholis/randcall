@@ -41,7 +41,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
 - [~] T09 Text chat over RTCDataChannel (deps: T08)
   - area: rtc
   - done-when: `npm run e2e` message typed on page A appears on page B
-- [~] T10 lang/country preference with 10 s fallback (deps: T07)
+- [x] T10 lang/country preference with 10 s fallback (deps: T07)
   - area: server
   - done-when: `npm test` unit tests for preferred match and fallback (fake timers)
 

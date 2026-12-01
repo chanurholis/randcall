@@ -43,3 +43,44 @@ test('disconnect: partner freed, history cleared', () => {
   assert.equal(m.join('b'), null);
   assert.deepEqual(m.join('a'), ['b', 'a']); // a reconnected, fresh
 });
+
+test('preference: matches same lang, skips others, falls back after 10s', () => {
+  let t = 0;
+  const m = new Matcher(() => t);
+  m.join('a', { lang: 'en' });
+  assert.equal(m.join('b', { lang: 'id' }), null); // mismatch
+  assert.equal(m.join('c'), null); // a prefers en, b prefers id; c has neither
+  assert.deepEqual(m.join('d', { lang: 'en' }), ['a', 'd']); // preferred match
+  t = 10_000; // b's fallback expired
+  assert.deepEqual(m.join('e'), ['b', 'e']);
+});
+
+test('preference fallback keeps no-rematch rule', () => {
+  let t = 0;
+  const m = new Matcher(() => t);
+  m.join('a', { lang: 'en' }); m.join('b', { lang: 'en' });
+  m.next('a', { lang: 'en' }); // a waits, b idle
+  t = 20_000;
+  assert.equal(m.join('b'), null); // last partner still blocked
+});
+
+test('tick: two waiters pair after fallback without a new join', () => {
+  let t = 0;
+  const m = new Matcher(() => t);
+  m.join('a', { lang: 'en' });
+  m.join('b');
+  assert.deepEqual(m.tick(), []);
+  t = 10_000;
+  assert.deepEqual(m.tick(), [['a', 'b']]);
+});
+
+test('tick: pref waiter takes no-pref waiter after its own 10s, not before', () => {
+  let t = 0;
+  const m = new Matcher(() => t);
+  m.join('b');
+  m.join('a', { lang: 'en' }); // b has no pref but a's pref blocks b
+  t = 9_999;
+  assert.deepEqual(m.tick(), []);
+  t = 10_000;
+  assert.deepEqual(m.tick(), [['b', 'a']]);
+});

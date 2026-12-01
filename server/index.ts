@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { parse } from './protocol.ts';
-import { Matcher } from './matcher.ts';
+import { Matcher, type Pref } from './matcher.ts';
 import { SocketLimiter, NextLimiter, ipHash, clientIp } from './limits.ts';
 import { Reports, identity, type Identity } from './safety.ts';
 
@@ -38,11 +38,14 @@ export function createServer(opts: Opts = {}): http.Server {
 function attachSignaling(server: http.Server, reports: Reports) {
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
   const matcher = new Matcher();
+  const prefs = new Map<string, Pref>();
   const sockLimit = new SocketLimiter();
   const nextLimit = new NextLimiter();
   const socks = new Map<string, WebSocket>();
   const idents = new Map<string, Identity>(); // socket id -> moderation identity
   const matchIds = new Map<string, string>(); // socket id -> current matchId
+  const timer = setInterval(() => matcher.tick().forEach(matched), 1000).unref(); // fallback expiry
+  server.on('close', () => clearInterval(timer));
   const send = (ws: WebSocket | undefined, m: object) => ws?.readyState === 1 && ws.send(JSON.stringify(m));
   const matched = ([a, b]: [string, string]) => { // a = earlier waiter = initiator
     const matchId = randomUUID();
@@ -69,7 +72,8 @@ function attachSignaling(server: http.Server, reports: Reports) {
       if (m.t === 'join') {
         if (typeof m.deviceId === 'string' && m.deviceId.length <= 64) idents.set(id, identity(h, m.deviceId));
         if (reports.banned(idents.get(id)!)) { send(ws, { t: 'error', code: 'banned' }); ws.close(); return; }
-        const p = matcher.join(id); if (p) matched(p);
+        prefs.set(id, { lang: m.lang?.toLowerCase(), country: m.country?.toUpperCase() });
+        const p = matcher.join(id, prefs.get(id)); if (p) matched(p);
       } else if (m.t === 'report' && m.matchId === mid) {
         const partner = matcher.partnerOf(id)!;
         reports.add(mid, idents.get(id)!, idents.get(partner)!, m.reason);
@@ -81,7 +85,7 @@ function attachSignaling(server: http.Server, reports: Reports) {
       else if (m.t === 'next' && !nextLimit.allow(id)) send(ws, { t: 'error', code: 'rate_limited' });
       else if (m.t === 'next' && m.matchId === mid) {
         matchIds.delete(id);
-        const { left, pair } = matcher.next(id);
+        const { left, pair } = matcher.next(id, prefs.get(id));
         ended(left, mid, 'next');
         if (pair) matched(pair);
       } else if (m.t === 'signal' && m.matchId === mid) {
@@ -89,7 +93,7 @@ function attachSignaling(server: http.Server, reports: Reports) {
       }
     });
     ws.on('close', () => {
-      sockLimit.release(h); nextLimit.forget(id);
+      sockLimit.release(h); nextLimit.forget(id); prefs.delete(id);
       const mid = matchIds.get(id);
       socks.delete(id); matchIds.delete(id); idents.delete(id);
       ended(matcher.disconnect(id), mid, 'disconnect');
