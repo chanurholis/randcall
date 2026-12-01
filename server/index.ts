@@ -7,6 +7,7 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import { parse } from './protocol.ts';
 import { Matcher, type Pref } from './matcher.ts';
 import { SocketLimiter, NextLimiter, ipHash, clientIp } from './limits.ts';
+import { iceServers } from './turn.ts';
 import { Reports, identity, type Identity } from './safety.ts';
 
 export type Opts = { dataDir?: string; now?: () => number };
@@ -31,11 +32,11 @@ export function createServer(opts: Opts = {}): http.Server {
       res.writeHead(404).end('not found');
     }
   });
-  attachSignaling(server, new Reports(opts.dataDir, opts.now));
+  attachSignaling(server, new Reports(opts.dataDir, opts.now), opts.now);
   return server;
 }
 
-function attachSignaling(server: http.Server, reports: Reports) {
+function attachSignaling(server: http.Server, reports: Reports, now: () => number = Date.now) {
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
   const matcher = new Matcher();
   const prefs = new Map<string, Pref>();
@@ -50,8 +51,8 @@ function attachSignaling(server: http.Server, reports: Reports) {
   const matched = ([a, b]: [string, string]) => { // a = earlier waiter = initiator
     const matchId = randomUUID();
     matchIds.set(a, matchId).set(b, matchId);
-    send(socks.get(a), { t: 'matched', matchId, initiator: true, ice: [] });
-    send(socks.get(b), { t: 'matched', matchId, initiator: false, ice: [] });
+    send(socks.get(a), { t: 'matched', matchId, initiator: true, ice: iceServers(process.env, now) });
+    send(socks.get(b), { t: 'matched', matchId, initiator: false, ice: iceServers(process.env, now) });
   };
   const ended = (id: string | null, matchId: string | undefined, reason: string) => {
     if (id === null) return;

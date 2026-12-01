@@ -71,7 +71,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - done-when: `npm run e2e` join frame carries the same deviceId after reload
 
 ## M5 Production
-- [~] T15 TURN credentials in `matched.ice` (deps: T07)
+- [x] T15 TURN credentials in `matched.ice` (deps: T07)
   - area: rtc
   - done-when: `npm test` checks HMAC credential against a known vector
 - [!] T16 Dockerfile + compose (app, coturn, caddy) (deps: T15)
