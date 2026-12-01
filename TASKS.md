@@ -31,7 +31,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
 - [x] T07 Wire matcher into signaling: join/next/leave/ended (deps: T03, T06)
   - area: server
   - done-when: `npm test` integration test with 3 clients: A next → A and C matched, B re-queued
-- [ ] T08 Client Next/Stop + auto re-join on ended + cleanup (deps: T05, T07)
+- [~] T08 Client Next/Stop + auto re-join on ended + cleanup (deps: T05, T07)
   - area: rtc
   - done-when: `npm run e2e` 3 pages: after Next every page ends up in a live call or queued, no stale video
   - note: e2e must also assert Stop → partner gets ended reason leave (no WS-level leave test since T07)
@@ -46,7 +46,7 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - done-when: `npm test` unit tests for preferred match and fallback (fake timers)
 
 ## M4 Safety (required before public launch)
-- [ ] T11 Age gate + ToS; server rejects join without consent (deps: T07)
+- [~] T11 Age gate + ToS; server rejects join without consent (deps: T07)
   - area: safety
   - done-when: `npm test` join without consent → error bad_request; e2e consent screen gates camera
 - [ ] T12 Rate limits: next 1/2s, sockets per IP hash (deps: T07)
@@ -64,9 +64,10 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
 - [ ] T15 TURN credentials in `matched.ice` (deps: T07)
   - area: rtc
   - done-when: `npm test` checks HMAC credential against a known vector
-- [ ] T16 Dockerfile + compose (app, coturn, caddy) (deps: T15)
+- [!] T16 Dockerfile + compose (app, coturn, caddy) (deps: T15)
   - area: ops
   - done-when: `docker compose config -q` exits 0 and `docker build .` succeeds
+  - note: docker not installed on this machine; done-when needs docker
 - [ ] T17 Metrics + JSON logs (deps: T07)
   - area: ops
   - done-when: `npm test` /metrics exposes online, queued, matches_total, reports_total
