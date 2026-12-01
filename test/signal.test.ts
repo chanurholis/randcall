@@ -19,7 +19,9 @@ test('ws: signal relayed within match, foreign matchId dropped', async () => {
   const url = `ws://127.0.0.1:${(s.address() as AddressInfo).port}/ws`;
   const a = new WebSocket(url), b = new WebSocket(url);
   try {
+    await Promise.all([new Promise((r) => a.once('open', r)), new Promise((r) => b.once('open', r))]);
     const ma = next(a), mb = next(b);
+    a.send(JSON.stringify({ t: 'join', consent: true })); b.send(JSON.stringify({ t: 'join', consent: true }));
     const [{ matchId }] = await Promise.all([ma, mb]);
     a.send(JSON.stringify({ t: 'signal', matchId: 'other', data: 'bad' }));
     a.send(JSON.stringify({ t: 'signal', matchId, data: 'good' }));
@@ -36,4 +38,38 @@ test('ws: signal relayed within match, foreign matchId dropped', async () => {
     await closed;
     assert.equal(relayed, false);
   } finally { a.close(); b.close(); s.close(); }
+});
+
+test('ws: A next -> A and C matched, B re-queued', async () => {
+  const s = await start(0);
+  const url = `ws://127.0.0.1:${(s.address() as AddressInfo).port}/ws`;
+  const [a, b, c] = [new WebSocket(url), new WebSocket(url), new WebSocket(url)];
+  const join = (w: WebSocket) => w.send(JSON.stringify({ t: 'join', consent: true }));
+  try {
+    await Promise.all([a, b, c].map((w) => new Promise((r) => w.once('open', r))));
+    const ma = next(a), mb = next(b);
+    join(a); join(b);
+    const [m1] = await Promise.all([ma, mb]);
+    join(c); // queued
+    const ea = next(b), ma2 = next(a), mc = next(c);
+    a.send(JSON.stringify({ t: 'next', matchId: m1.matchId }));
+    const ended = await ea;
+    assert.deepEqual(ended, { t: 'ended', matchId: m1.matchId, reason: 'next' });
+    const [m2, m3] = await Promise.all([ma2, mc]);
+    assert.equal(m2.t, 'matched'); assert.equal(m2.matchId, m3.matchId);
+    assert.notEqual(m2.matchId, m1.matchId);
+    // B is NOT auto-queued: fresh D joins and must stay waiting (not matched with B)
+    const d = new WebSocket(url);
+    await new Promise((r) => d.once('open', r));
+    let dMatched = false;
+    d.on('message', () => { dMatched = true; });
+    join(d);
+    await new Promise((r) => setTimeout(r, 100));
+    assert.equal(dMatched, false);
+    // B's client re-joins on ended -> pairs with D
+    const mb2 = next(b);
+    join(b);
+    assert.equal((await mb2).t, 'matched');
+    d.close();
+  } finally { a.close(); b.close(); c.close(); s.close(); }
 });

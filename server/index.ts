@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { parse } from './protocol.ts';
+import { Matcher } from './matcher.ts';
 
 const WEB = fileURLToPath(new URL('../web/', import.meta.url));
 const TYPES: Record<string, string> = {
@@ -30,28 +31,47 @@ export function createServer(): http.Server {
   return server;
 }
 
-// Temporary pairing (T06/T07 replace with matcher): first two sockets are matched, rest idle.
 function attachSignaling(server: http.Server) {
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
-  const peers = new Map<WebSocket, { matchId: string; other: WebSocket }>();
-  let waiting: WebSocket | null = null;
+  const matcher = new Matcher();
+  const socks = new Map<string, WebSocket>();
+  const matchIds = new Map<string, string>(); // socket id -> current matchId
+  const send = (ws: WebSocket | undefined, m: object) => ws?.readyState === 1 && ws.send(JSON.stringify(m));
+  const matched = ([a, b]: [string, string]) => { // a = earlier waiter = initiator
+    const matchId = randomUUID();
+    matchIds.set(a, matchId).set(b, matchId);
+    send(socks.get(a), { t: 'matched', matchId, initiator: true, ice: [] });
+    send(socks.get(b), { t: 'matched', matchId, initiator: false, ice: [] });
+  };
+  const ended = (id: string | null, matchId: string | undefined, reason: string) => {
+    if (id === null) return;
+    matchIds.delete(id);
+    send(socks.get(id), { t: 'ended', matchId, reason });
+  };
   wss.on('connection', (ws) => {
-    if (!waiting) waiting = ws;
-    else {
-      const matchId = randomUUID(), other = waiting;
-      waiting = null;
-      peers.set(ws, { matchId, other }); peers.set(other, { matchId, other: ws });
-      other.send(JSON.stringify({ t: 'matched', matchId, initiator: true, ice: [] }));
-      ws.send(JSON.stringify({ t: 'matched', matchId, initiator: false, ice: [] }));
-    }
+    const id = randomUUID();
+    socks.set(id, ws);
     ws.on('error', () => {}); // e.g. oversized message: ws closes with 1009
     ws.on('message', (raw) => {
       const m = parse(String(raw));
-      if (!m) { ws.send(JSON.stringify({ t: 'error', code: 'bad_request' })); return; }
-      const p = peers.get(ws);
-      if (m.t === 'signal' && p && m.matchId === p.matchId) p.other.send(JSON.stringify(m));
+      if (!m) { send(ws, { t: 'error', code: 'bad_request' }); return; }
+      const mid = matchIds.get(id);
+      if (m.t === 'join') { const p = matcher.join(id); if (p) matched(p); }
+      else if (m.t === 'leave') { matchIds.delete(id); ended(matcher.leave(id), mid, 'leave'); }
+      else if (m.t === 'next' && m.matchId === mid) {
+        matchIds.delete(id);
+        const { left, pair } = matcher.next(id);
+        ended(left, mid, 'next');
+        if (pair) matched(pair);
+      } else if (m.t === 'signal' && m.matchId === mid) {
+        send(socks.get(matcher.partnerOf(id) ?? ''), m);
+      }
     });
-    ws.on('close', () => { if (waiting === ws) waiting = null; peers.delete(ws); });
+    ws.on('close', () => {
+      const mid = matchIds.get(id);
+      socks.delete(id); matchIds.delete(id);
+      ended(matcher.disconnect(id), mid, 'disconnect');
+    });
   });
 }
 

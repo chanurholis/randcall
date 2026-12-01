@@ -28,12 +28,13 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
 - [x] T06 Matcher module: queue, pair, unpair, no back-to-back rematch (deps: T01)
   - area: server
   - done-when: `npm test` unit tests cover pair, next, leave, disconnect, no-rematch
-- [~] T07 Wire matcher into signaling: join/next/leave/ended (deps: T03, T06)
+- [x] T07 Wire matcher into signaling: join/next/leave/ended (deps: T03, T06)
   - area: server
   - done-when: `npm test` integration test with 3 clients: A next → A and C matched, B re-queued
 - [ ] T08 Client Next/Stop + auto re-join on ended + cleanup (deps: T05, T07)
   - area: rtc
   - done-when: `npm run e2e` 3 pages: after Next every page ends up in a live call or queued, no stale video
+  - note: e2e must also assert Stop → partner gets ended reason leave (no WS-level leave test since T07)
 
 ## M3 Chat and preferences
 - [ ] T09 Text chat over RTCDataChannel (deps: T08)

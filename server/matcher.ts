@@ -21,6 +21,8 @@ export class Matcher {
     return null;
   }
 
+  partnerOf(id: string): string | undefined { return this.partner.get(id); }
+
   // Leave queue/call. Returns the abandoned partner (now idle) or null.
   leave(id: string): string | null {
     this.waiting.delete(id);
