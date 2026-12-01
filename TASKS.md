@@ -1,0 +1,75 @@
+# Tasks
+
+Status: `[ ]` todo · `[~]` doing · `[x]` done · `[!]` blocked. Change status only via `scripts/tasks.py set`.
+Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an executable check).
+
+## M0 Foundation
+- [ ] T01 Scaffold npm project
+  - area: ops
+  - do: package.json (type module, engines node>=24, dep `ws`), scripts test/start/e2e, .gitignore, one smoke test
+  - done-when: `npm test` exits 0
+- [ ] T02 HTTP server: static web/ + GET /healthz (deps: T01)
+  - area: server
+  - done-when: `npm test` includes a test that /healthz returns 200 and / serves web/index.html
+
+## M1 One-to-one call
+- [ ] T03 WS signaling: protocol module + relay `signal` within a match (deps: T02)
+  - area: server
+  - do: server/protocol.ts validates messages; temporary pairing = first two sockets
+  - done-when: `npm test` integration test with 2 ws clients, signal relayed, foreign matchId dropped
+- [ ] T04 Playwright e2e harness with fake camera (deps: T02)
+  - area: ops
+  - done-when: `npm run e2e` opens / in chromium with fake media flags and passes a trivial test
+- [ ] T05 Web client: consent, preview, peer connection, matched/signal/ended (deps: T03, T04)
+  - area: rtc
+  - done-when: `npm run e2e` two pages both see remote video (videoWidth > 0)
+
+## M2 Random matching
+- [ ] T06 Matcher module: queue, pair, unpair, no back-to-back rematch (deps: T01)
+  - area: server
+  - done-when: `npm test` unit tests cover pair, next, leave, disconnect, no-rematch
+- [ ] T07 Wire matcher into signaling: join/next/leave/ended (deps: T03, T06)
+  - area: server
+  - done-when: `npm test` integration test with 3 clients: A next → A and C matched, B re-queued
+- [ ] T08 Client Next/Stop + auto re-join on ended + cleanup (deps: T05, T07)
+  - area: rtc
+  - done-when: `npm run e2e` 3 pages: after Next every page ends up in a live call or queued, no stale video
+
+## M3 Chat and preferences
+- [ ] T09 Text chat over RTCDataChannel (deps: T08)
+  - area: rtc
+  - done-when: `npm run e2e` message typed on page A appears on page B
+- [ ] T10 lang/country preference with 10 s fallback (deps: T07)
+  - area: server
+  - done-when: `npm test` unit tests for preferred match and fallback (fake timers)
+
+## M4 Safety (required before public launch)
+- [ ] T11 Age gate + ToS; server rejects join without consent (deps: T07)
+  - area: safety
+  - done-when: `npm test` join without consent → error bad_request; e2e consent screen gates camera
+- [ ] T12 Rate limits: next 1/2s, sockets per IP hash (deps: T07)
+  - area: safety
+  - done-when: `npm test` unit tests for both limits
+- [ ] T13 Report + auto-ban (deps: T07)
+  - area: safety
+  - do: reports.jsonl, ≥3 distinct reporters/24h → 24h ban, hashed IP + device id
+  - done-when: `npm test` covers report recording, ban threshold, banned socket closed
+- [ ] T14 Admin CLI: list reports, ban, unban (deps: T13)
+  - area: safety
+  - done-when: `npm test` covers the CLI on a temp data dir
+
+## M5 Production
+- [ ] T15 TURN credentials in `matched.ice` (deps: T07)
+  - area: rtc
+  - done-when: `npm test` checks HMAC credential against a known vector
+- [ ] T16 Dockerfile + compose (app, coturn, caddy) (deps: T15)
+  - area: ops
+  - done-when: `docker compose config -q` exits 0 and `docker build .` succeeds
+- [ ] T17 Metrics + JSON logs (deps: T07)
+  - area: ops
+  - done-when: `npm test` /metrics exposes online, queued, matches_total, reports_total
+
+## M6 Scale (only when one instance is not enough)
+- [ ] T18 Redis queue + pub/sub signal relay across instances (deps: T07, T16)
+  - area: server
+  - done-when: `npm test` integration test with 2 server instances sharing one Redis

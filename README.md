@@ -1,0 +1,72 @@
+# randcall
+
+Layanan video call acak 1:1 (seperti OmeTV) untuk 18+, dibangun lewat loop agentic Claude Code.
+
+## Struktur
+
+```
+CLAUDE.md                     aturan singkat, dimuat tiap giliran (sengaja pendek)
+TASKS.md                      backlog + status (M0–M6, T01–T18)
+docs/ARCHITECTURE.md          rancangan sistem, protokol, safety, TURN, jalur scale
+docs/WORKLOG.md               1 baris per task selesai
+scripts/tasks.py              tracker: status | next | set | selftest
+.claude/skills/sprint/        orkestrator loop (/sprint)
+.claude/skills/webrtc/        pengetahuan domain WebRTC, dimuat hanya saat perlu
+.claude/agents/implementer.md Sonnet — mengerjakan 1 task
+.claude/agents/verifier.md    Haiku (Sonnet untuk safety) — menjalankan cek + review diff
+.claude/settings.json         izin perintah rutin + hook SessionStart (tampilkan status)
+```
+
+## Cara pakai
+
+```bash
+cd randcall && claude
+```
+
+Di dalam Claude Code:
+
+| Perintah | Hasil |
+|---|---|
+| `/sprint` | kerjakan 1 task berikutnya: pilih → implement → verifikasi → commit |
+| `/sprint 3` | sampai 3 task; task beda area boleh paralel (worktree) |
+| `/sprint T13` | kerjakan task tertentu |
+| `/loop /sprint 1` | jalan otomatis terus sampai tak ada task siap / semua terblokir |
+
+Cek progres kapan saja tanpa token:
+
+```bash
+python3 scripts/tasks.py status
+```
+
+## Alur loop
+
+```mermaid
+flowchart LR
+  P[tasks.py next] --> C[set ~] --> I[implementer<br/>Sonnet] --> V[verifier<br/>Haiku]
+  V -- PASS --> D[set x + worklog + commit] --> P
+  V -- FAIL ≤2x --> I
+  V -- masih FAIL / BLOCKED --> B[stash + set !] --> P
+```
+
+## Kenapa hemat token
+
+1. **CLAUDE.md ±30 baris** — dimuat di setiap giliran, jadi isinya hanya aturan. Pengetahuan
+   (arsitektur, WebRTC) dibaca saat task membutuhkannya.
+2. **Tracker lewat script** — orkestrator membaca ±10 baris status/brief, bukan seluruh TASKS.md.
+3. **Orkestrator tipis** — kode ditulis di konteks subagent; yang kembali ke konteks utama hanya
+   laporan ≤10 baris. Konteks utama tumbuh lambat sehingga loop bisa jalan lama.
+4. **Routing model** — Opus mengatur, Sonnet menulis kode, Haiku memverifikasi (Sonnet untuk safety).
+5. **`done-when` = perintah yang bisa dijalankan** — lulus/gagal objektif, maksimal 2 putaran
+   perbaikan, tidak ada review berputar-putar.
+6. **Satu commit per task** — sesi baru melanjutkan dari git + `tasks.py status`, tanpa menjelaskan ulang.
+7. **File untuk agent ditulis dalam bahasa Inggris** — tokenisasinya lebih hemat daripada bahasa Indonesia.
+
+## Menambah pekerjaan
+
+Tambah baris di milestone yang sesuai di TASKS.md:
+
+```
+- [ ] T19 Judul singkat (deps: T07)
+  - area: server
+  - done-when: `npm test` <perilaku yang diuji>
+```
