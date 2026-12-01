@@ -6,7 +6,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test --test-timeout=30000",
     "start": "node server/index.ts",
     "e2e": "playwright test"
   },
