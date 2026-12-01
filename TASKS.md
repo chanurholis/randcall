@@ -92,3 +92,23 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - area: server
   - done-when: `npm test` integration test with 2 server instances sharing one Redis
   - note: deferred by user 2026-12-02 (only when one instance is not enough)
+
+## M7 UI/UX (responsive mobile + desktop; see ARCHITECTURE.md "UI/UX")
+Shared e2e viewports: mobile 390×844 (`isMobile`, `hasTouch`) and desktop 1280×800. Tasks touch the same
+web files, so they run in order (deps chain). Existing e2e selectors (#start, #next, #stop, #msg…) stay.
+- [ ] T22 Layout shell: style.css, body[data-state] screens, consent screen (deps: T20)
+  - area: web
+  - do: web/style.css; JS sets body data-state (consent|searching|connecting|call|stopped|error) instead of toggling hidden
+  - done-when: `npm run e2e` new spec, both viewports, each state: no horizontal scroll, every visible button ≥44px tall and inside the viewport; all old specs pass
+- [ ] T23 Proportional camera: orientation-based ideal constraints, remote contain, local PiP (deps: T22)
+  - area: rtc
+  - done-when: `npm run e2e` both viewports in call: remote video has object-fit contain and sits fully in the viewport above the controls; local PiP box aspect within 3% of its videoWidth/videoHeight; mobile track settings are portrait (height > width)
+- [ ] T24 Controls: Report with 3 reasons, mic/cam toggles, desktop keys (deps: T23)
+  - area: web
+  - done-when: `npm run e2e` A reports → B gets ended reason report and A is searching again; mic/cam toggles flip track.enabled; `→` triggers Next on desktop
+- [ ] T25 Chat: bottom sheet + unread badge on mobile, sidebar on desktop (deps: T24)
+  - area: web
+  - done-when: `npm run e2e` mobile: badge appears on incoming message, open sheet, send, input stays in viewport; desktop: chat visible without a toggle; chat.spec passes
+- [ ] T26 Status and error screens: camera denied help, banned, rate limited, Reconnect (deps: T25)
+  - area: web
+  - done-when: `npm run e2e` camera permission denied → help text shown; server socket closed → Reconnect button rejoins; status element has aria-live

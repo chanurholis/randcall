@@ -56,6 +56,38 @@ Glare is avoided by design: only the initiator offers.
   Events append to `data/bans.jsonl` `{ts, action, identity, until?}`; the server picks them up within ~1 s, no restart.
 - Later (own task when traffic justifies): client-side NSFW frame classifier, blur-until-clear.
 
+## UI/UX
+
+Goal: one thumb, one obvious action. **Next** is always the biggest button, always in the same place.
+Plain CSS in `web/style.css` (grid, `aspect-ratio`, `dvh`, media queries); no framework.
+
+**Screens** are driven by one attribute, `<body data-state>`; CSS shows/hides, JS only sets the state:
+`consent` → `searching` → `connecting` → `call` → (`searching` again on Next/ended) · `stopped` · `error`.
+
+**Layout**
+| | Mobile / portrait (`max-width: 767px` or `orientation: portrait`) | Desktop / landscape |
+|---|---|---|
+| Remote video | fills the screen (`100dvh`) | left stage, takes the remaining width |
+| Local video | picture-in-picture, top-right, ~28vw | picture-in-picture inside the stage, ~20% |
+| Controls | bottom bar over the video: Stop · **Next** · Report · Mic · Cam | under the stage, same order |
+| Chat | toggle → bottom sheet over the video, unread badge | right sidebar 360px, always visible |
+
+**Proportional camera**
+- Request `ideal` (never exact) 640×480 for landscape or 480×640 for portrait, picked from the current
+  orientation: keeps the 640×480 relay cap and lets phones send portrait frames.
+- Remote video `object-fit: contain` on a dark background: the partner is never cropped or stretched,
+  whatever their device. Local PiP sizes itself from its own `videoWidth/videoHeight` and is mirrored.
+
+**Ease of use**
+- Buttons ≥ 48px, icon + text label; no layout shift between states; status line is `aria-live`.
+- Desktop keys: `→`/`N` Next, `Esc` Stop, `Enter` focuses chat.
+- Report: one tap → 3 reasons (nudity, harassment, spam) → sends `report`, then searches again.
+- Mic/camera toggles set `track.enabled` (nothing renegotiated).
+- Plain messages for every failure: camera denied (how to allow it), banned, rate limited,
+  disconnected (Reconnect button).
+
+Out of scope until asked: front/back camera switch, drag-to-move PiP, themes, translations.
+
 ## TURN
 
 coturn with `use-auth-secret`. Server mints per-match credentials:
