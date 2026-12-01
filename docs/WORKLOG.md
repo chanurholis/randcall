@@ -12,3 +12,4 @@ One line per finished task, appended by `/sprint`. Details live in the commit.
 - 2026-12-01 T11: consent enforced (strict === true) tested; e2e proves camera gated by consent
 - 2026-12-01 T12: next 1/2s and 4 sockets per salted IP hash; TRUST_PROXY/SALT env
 - 2026-12-01 T13: report + auto-ban (3 distinct reporter IP hashes/24h), reports.jsonl, ban on connect/join
+- 2026-12-01 T08: Next/Stop, ICE-failure uses next, e2e 3 pages; specs close contexts (socket cap)

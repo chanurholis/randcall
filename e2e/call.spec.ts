@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('two pages see remote video', async ({ browser }) => {
-  const ctx = await browser.newContext({ permissions: ['camera', 'microphone'] });
+test('two pages see remote video', async ({ context: ctx }) => {
   const pages = [await ctx.newPage(), await ctx.newPage()];
   for (const p of pages) {
     await p.goto('/');
