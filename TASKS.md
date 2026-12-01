@@ -45,6 +45,11 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
   - area: server
   - done-when: `npm test` unit tests for preferred match and fallback (fake timers)
 
+- [ ] T19 Client recovers from ICE failure without hitting next rate limit (deps: T08, T12)
+  - area: rtc
+  - do: on ICE failed/disconnected send `leave` then `join` (not rate-limited) instead of `next`
+  - done-when: `npm run e2e` simulated ICE failure right after Next ends with the page live or queued, no manual Stop
+
 ## M4 Safety (required before public launch)
 - [x] T11 Age gate + ToS; server rejects join without consent (deps: T07)
   - area: safety
@@ -52,13 +57,18 @@ Each task: `area` (server | web | rtc | safety | ops) and `done-when` (an execut
 - [x] T12 Rate limits: next 1/2s, sockets per IP hash (deps: T07)
   - area: safety
   - done-when: `npm test` unit tests for both limits
-- [ ] T13 Report + auto-ban (deps: T07)
+- [x] T13 Report + auto-ban (deps: T07)
   - area: safety
   - do: reports.jsonl, ≥3 distinct reporters/24h → 24h ban, hashed IP + device id
   - done-when: `npm test` covers report recording, ban threshold, banned socket closed
 - [ ] T14 Admin CLI: list reports, ban, unban (deps: T13)
   - area: safety
   - done-when: `npm test` covers the CLI on a temp data dir
+
+- [ ] T20 Client sends persistent deviceId on join (deps: T08, T13)
+  - area: safety
+  - do: random id in localStorage, sent as `join.deviceId`
+  - done-when: `npm run e2e` join frame carries the same deviceId after reload
 
 ## M5 Production
 - [ ] T15 TURN credentials in `matched.ice` (deps: T07)

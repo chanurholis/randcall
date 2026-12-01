@@ -1,5 +1,5 @@
 export type Msg =
-  | { t: 'join'; consent: true; lang?: string; country?: string }
+  | { t: 'join'; consent: true; lang?: string; country?: string; deviceId?: string }
   | { t: 'signal'; matchId: string; data: unknown }
   | { t: 'next'; matchId: string }
   | { t: 'report'; matchId: string; reason: string }
@@ -13,7 +13,7 @@ export function parse(raw: string): Msg | null {
   try { m = JSON.parse(raw); } catch { return null; }
   if (!m || typeof m !== 'object') return null;
   switch (m.t) {
-    case 'join': return m.consent === true ? m : null;
+    case 'join': return m.consent === true && (m.deviceId === undefined || (typeof m.deviceId === 'string' && m.deviceId.length <= 64)) ? m : null;
     case 'signal': return str(m.matchId) && m.data !== undefined ? m : null;
     case 'next': return str(m.matchId) ? m : null;
     case 'report': return str(m.matchId) && str(m.reason) ? m : null;
