@@ -93,3 +93,13 @@ Tanpa `WS_URL`, halaman connect ke `/ws` di host-nya sendiri.
 
 - **Vercel**: `vercel.json` sudah mengatur build command dan output `dist`; set env `WS_URL` di project.
 - **Cloudflare Pages**: build command `npm run build`, output directory `dist`, env `WS_URL` dan `NODE_VERSION=24`.
+
+## Deploy server (chacha-vm)
+
+Server signaling jalan di `chacha-vm` sebagai service systemd `randcall` (Node 24 di `~/.local/node`,
+kode di `~/randcall`, config di `~/randcall/.env`, data ban/report di `~/randcall/data`), dibuka ke
+internet lewat Tailscale Funnel: `wss://chacha-vm.tail8c9c34.ts.net/ws` (nilai `WS_URL` di Vercel).
+
+`npm run deploy` mengirim commit HEAD (bukan perubahan yang belum di-commit) ke VM, menjalankan
+`npm ci`, me-restart service, lalu cek health. Host lain: `npm run deploy -- <host>`.
+Log: `ssh chacha-vm journalctl -u randcall -f`.
