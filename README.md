@@ -101,5 +101,6 @@ kode di `~/randcall`, config di `~/randcall/.env`, data ban/report di `~/randcal
 internet lewat Tailscale Funnel: `wss://chacha-vm.tail8c9c34.ts.net/ws` (nilai `WS_URL` di Vercel).
 
 `npm run deploy` mengirim commit HEAD (bukan perubahan yang belum di-commit) ke VM, menjalankan
-`npm ci`, me-restart service, lalu cek health. Host lain: `npm run deploy -- <host>`.
+`npm ci`, me-restart service, lalu cek health. Di VM, `.env` memuat `HOST=127.0.0.1` (hanya Funnel yang bisa
+masuk) dan `/metrics` hanya bisa dibaca dari VM: `ssh chacha-vm curl -s 127.0.0.1:3000/metrics`. Host lain: `npm run deploy -- <host>`.
 Log: `ssh chacha-vm journalctl -u randcall -f`.

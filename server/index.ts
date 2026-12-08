@@ -21,6 +21,8 @@ const TYPES: Record<string, string> = {
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml',
 };
 
+const isLoopback = (a?: string) => a === '127.0.0.1' || a === '::1' || a === '::ffff:127.0.0.1';
+
 export function createServer(opts: Opts = {}): http.Server {
   let metrics = () => '';
   // TLS_CERT/TLS_KEY → HTTPS (getUserMedia needs a secure origin when opened from another LAN device)
@@ -30,6 +32,7 @@ export function createServer(opts: Opts = {}): http.Server {
     try {
       const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
       if (path === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }).end('ok'); return; }
+      if (path === '/metrics' && !(isLoopback(req.socket.remoteAddress) && !req.headers['x-forwarded-for'])) { res.writeHead(404).end('not found'); return; } // local scrapes only, never via a proxy
       if (path === '/metrics') { res.writeHead(200, { 'content-type': 'text/plain; version=0.0.4' }).end(metrics()); return; }
       if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
       const file = normalize(join(WEB, path === '/' ? 'index.html' : path));
@@ -117,7 +120,7 @@ function attachSignaling(server: http.Server, reports: Reports, now: () => numbe
 }
 
 export function start(port = Number(process.env.PORT ?? 3000), opts: Opts = {}): Promise<http.Server> {
-  return new Promise((resolve) => { const s = createServer(opts).listen(port, () => { log('info', 'server start', { port }); resolve(s); }); });
+  return new Promise((resolve) => { const s = createServer(opts).listen(port, process.env.HOST, () => { log('info', 'server start', { port }); resolve(s); }); });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await start();

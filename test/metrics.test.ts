@@ -25,5 +25,7 @@ test('metrics: online, queued, matches_total, reports_total', async () => {
     await new Promise((r) => setTimeout(r, 100));
     assert.match(await get(), /queued 0\n[\s\S]*matches_total 1\n[\s\S]*reports_total 1\n/);
     a.close(); b.close();
+    const proxied = await fetch(`http://127.0.0.1:${port}/metrics`, { headers: { 'x-forwarded-for': '203.0.113.9' } });
+    assert.equal(proxied.status, 404, 'metrics hidden from proxied (public) requests');
   } finally { s.close(); }
 });

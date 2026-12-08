@@ -18,7 +18,7 @@ Out of scope until asked: mobile apps, accounts/login, paid filters (gender), se
 
 ## Components
 
-1. **HTTP** — serves `web/`, `GET /healthz`, `GET /metrics`.
+1. **HTTP** — serves `web/`, `GET /healthz`, `GET /metrics` (loopback without `X-Forwarded-For` only, else 404). `HOST` env sets the listen address (unset = all interfaces).
 2. **Signaling** (`WS /ws`) — JSON messages below; relays `signal` blindly between the two peers of a match.
 3. **Matcher** — pure module: FIFO queue, pair, unpair. Never rematches the same two users back-to-back.
    Optional `lang`/`country` preference: same-preference first, falls back to anyone after 10 s.
