@@ -11,7 +11,7 @@ git archive HEAD server scripts web package.json package-lock.json | ssh "$HOST"
   cd ~/randcall
   rm -rf server scripts web
   tar -x
-  PATH=$HOME/.local/node/bin:$PATH npm ci --omit=dev --no-audit --no-fund >/dev/null
+  npm ci --omit=dev --no-audit --no-fund >/dev/null
   sudo systemctl restart randcall
   sleep 2
   systemctl is-active --quiet randcall || { journalctl -u randcall -n 20 --no-pager; exit 1; }

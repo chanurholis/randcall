@@ -96,7 +96,7 @@ Tanpa `WS_URL`, halaman connect ke `/ws` di host-nya sendiri.
 
 ## Deploy server (chacha-vm)
 
-Server signaling jalan di `chacha-vm` sebagai service systemd `randcall` (Node 24 di `~/.local/node`,
+Server signaling jalan di `chacha-vm` sebagai service systemd `randcall` (Node 24 dari apt NodeSource,
 kode di `~/randcall`, config di `~/randcall/.env`, data ban/report di `~/randcall/data`), dibuka ke
 internet lewat Tailscale Funnel: `wss://chacha-vm.tail8c9c34.ts.net/ws` (nilai `WS_URL` di Vercel).
 
