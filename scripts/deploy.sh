@@ -4,6 +4,7 @@
 set -eu
 HOST=${1:-${DEPLOY_HOST:-chacha-vm}}
 cd "$(dirname "$0")/.."
+git rev-parse --git-dir >/dev/null 2>&1 || { echo "run this from your laptop's git checkout, not on the server"; exit 1; }
 [ -z "$(git status --porcelain)" ] || echo "warning: uncommitted changes are not deployed (only HEAD is)"
 echo "deploying $(git rev-parse --short HEAD) to $HOST"
 git archive HEAD server scripts web package.json package-lock.json | ssh "$HOST" '
