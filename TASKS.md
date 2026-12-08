@@ -112,3 +112,14 @@ web files, so they run in order (deps chain). Existing e2e selectors (#start, #n
 - [x] T26 Status and error screens: camera denied help, banned, rate limited, Reconnect (deps: T25)
   - area: web
   - done-when: `npm run e2e` camera permission denied → help text shown; server socket closed → Reconnect button rejoins; status element has aria-live
+
+## M8 Hardening (leftovers from M7)
+- [ ] T27 Find and fix the intermittent e2e failure "ArrowRight triggers Next" (deps: T26)
+  - area: ops
+  - do: reproduce (repeat runs), find the real cause (cross-spec leftover peer, socket cap, timing), fix the cause not the timeout
+  - done-when: `npm run e2e -- --repeat-each=5` 0 failures; cause named in the commit message
+  - note: stopped by user 2026-12-02; partial work left in working tree
+  - note: stopped by user 2026-12-04
+- [ ] T28 e2e for the banned screen (deps: T27)
+  - area: safety
+  - done-when: `npm run e2e` a banned client (via `node scripts/admin.ts ban` on the e2e data dir) sees the blocked message, no Reconnect, and no reconnect attempt

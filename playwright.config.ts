@@ -10,8 +10,8 @@ export default defineConfig({
     permissions: ['camera', 'microphone'],
   },
   webServer: {
-    command: 'node server/index.ts',
-    env: { PORT: String(PORT) },
+    command: 'rm -rf test-results/e2e-data && node server/index.ts',
+    env: { PORT: String(PORT), DATA_DIR: 'test-results/e2e-data' },
     url: `http://localhost:${PORT}/healthz`,
   },
 });
