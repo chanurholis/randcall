@@ -27,3 +27,4 @@ One line per finished task, appended by `/sprint`. Details live in the commit.
 - 2026-12-02 T25: chat bottom sheet + unread badge on mobile, sidebar on desktop; Esc closes report dialog only
 - 2026-12-02 T26: camera-denied help, banned screen, rate_limited status only, Reconnect reuses stream
 - 2026-12-09 build: `npm run build` → dist/ for Vercel/Cloudflare Pages; WS_URL env sets the signaling URL (meta ws-url)
+- 2026-12-09 deploy: `npm run deploy` ships HEAD to chacha-vm (systemd randcall + Tailscale Funnel)
