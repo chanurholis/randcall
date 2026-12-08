@@ -27,7 +27,6 @@ Keep the local camera stream; ask for `getUserMedia` once per page.
 **TURN** — STUN alone fails for a share of users (symmetric NAT); production needs TURN.
 coturn `use-auth-secret`: `username = "<unixExpiry>:<random>"`,
 `credential = base64(HMAC-SHA1(TURN_SECRET, username))`.
-Production: Cloudflare Realtime TURN (`CF_TURN_KEY_ID`/`CF_TURN_KEY_API_TOKEN`), one credential per match from its API (`server/turn.ts`).
 
 **Server** never parses SDP; it relays `signal` only when the sender belongs to that `matchId`.
 

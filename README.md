@@ -104,16 +104,3 @@ internet lewat Tailscale Funnel: `wss://chacha-vm.tail8c9c34.ts.net/ws` (nilai `
 `npm ci`, me-restart service, lalu cek health. Di VM, `.env` memuat `HOST=127.0.0.1` (hanya Funnel yang bisa
 masuk) dan `/metrics` hanya bisa dibaca dari VM: `ssh chacha-vm curl -s 127.0.0.1:3000/metrics`. Host lain: `npm run deploy -- <host>`.
 Log: `ssh chacha-vm journalctl -u randcall -f`.
-
-### TURN (Cloudflare Realtime)
-
-Buat TURN key di dashboard Cloudflare: **Realtime → TURN Server → Create** (secret hanya tampil sekali).
-Isi di `~/randcall/.env` di VM, lalu `sudo systemctl restart randcall`:
-
-```
-CF_TURN_KEY_ID=<key id>
-CF_TURN_KEY_API_TOKEN=<secret>
-```
-
-Server meminta kredensial TURN (berlaku 4 jam) ke Cloudflare untuk setiap match; kalau gagal, panggilan tetap
-jalan dengan STUN saja dan error tercatat di `journalctl -u randcall`. Biaya: $0.05/GB yang di-relay.

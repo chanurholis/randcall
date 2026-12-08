@@ -9,7 +9,7 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import { parse } from './protocol.ts';
 import { Matcher, type Pref } from './matcher.ts';
 import { SocketLimiter, NextLimiter, ipHash, clientIp } from './limits.ts';
-import { cloudflareIce, iceServers } from './turn.ts';
+import { iceServers } from './turn.ts';
 import { log } from './log.ts';
 import { Reports, identity, type Identity } from './safety.ts';
 
@@ -65,13 +65,8 @@ function attachSignaling(server: http.Server, reports: Reports, now: () => numbe
     const matchId = randomUUID();
     matchIds.set(a, matchId).set(b, matchId);
     matches++; log('info', 'match created', { matchId });
-    const notify = (ice?: object[] | null) => {
-      if (matchIds.get(a) !== matchId || matchIds.get(b) !== matchId) return; // match ended while fetching TURN credentials
-      send(socks.get(a), { t: 'matched', matchId, initiator: true, ice: ice ?? iceServers(process.env, now) });
-      send(socks.get(b), { t: 'matched', matchId, initiator: false, ice: ice ?? iceServers(process.env, now) });
-    };
-    if (!process.env.CF_TURN_KEY_ID) return notify();
-    cloudflareIce().then(notify, (e) => { log('error', 'turn credentials', { err: String(e) }); notify(); }); // one pair shares one credential
+    send(socks.get(a), { t: 'matched', matchId, initiator: true, ice: iceServers(process.env, now) });
+    send(socks.get(b), { t: 'matched', matchId, initiator: false, ice: iceServers(process.env, now) });
   };
   const ended = (id: string | null, matchId: string | undefined, reason: string) => {
     if (id === null) return;

@@ -92,10 +92,6 @@ Out of scope until asked: front/back camera switch, drag-to-move PiP, themes, tr
 
 coturn with `use-auth-secret`. Server mints per-match credentials:
 `username = "<unixExpiry>:<random>"`, `credential = base64(HMAC-SHA1(TURN_SECRET, username))`, TTL 1 h.
-Production uses Cloudflare Realtime TURN instead (`CF_TURN_KEY_ID` + `CF_TURN_KEY_API_TOKEN` set): per match the server
-POSTs `{ttl: 14400}` to `rtc.live.cloudflare.com/v1/turn/keys/<id>/credentials/generate-ice-servers` (3 s timeout) and
-sends the returned `iceServers` to both peers in `matched.ice`; on failure it logs and falls back to the STUN/coturn list.
-Cloudflare bills $0.05/GB relayed.
 Cap video at 640×480 to keep relay bandwidth (the main running cost) down.
 
 ## Scale path
