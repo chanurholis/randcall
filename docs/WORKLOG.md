@@ -29,3 +29,4 @@ One line per finished task, appended by `/sprint`. Details live in the commit.
 - 2026-12-09 build: `npm run build` → dist/ for Vercel/Cloudflare Pages; WS_URL env sets the signaling URL (meta ws-url)
 - 2026-12-09 deploy: `npm run deploy` ships HEAD to chacha-vm (systemd randcall + Tailscale Funnel)
 - 2026-12-09 hardening: HOST env (VM listens on 127.0.0.1 behind Funnel), /metrics local-only; load test 1000 online ≈10% CPU
+- 2026-12-09 TURN: Cloudflare Realtime TURN credentials per match (CF_TURN_KEY_ID/CF_TURN_KEY_API_TOKEN), STUN fallback
