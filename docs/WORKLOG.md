@@ -26,3 +26,4 @@ One line per finished task, appended by `/sprint`. Details live in the commit.
 - 2026-12-02 T24: Report dialog (3 reasons), mic/cam toggles, keys →/N Next, Esc Stop, Enter chat
 - 2026-12-02 T25: chat bottom sheet + unread badge on mobile, sidebar on desktop; Esc closes report dialog only
 - 2026-12-02 T26: camera-denied help, banned screen, rate_limited status only, Reconnect reuses stream
+- 2026-12-09 build: `npm run build` → dist/ for Vercel/Cloudflare Pages; WS_URL env sets the signaling URL (meta ws-url)

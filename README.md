@@ -83,3 +83,13 @@ TLS_CERT=.certs/cert.pem TLS_KEY=.certs/key.pem npm start
 ```
 
 Buka `https://<IP>:3000` di HP/laptop lain, lalu terima peringatan sertifikat ("Advanced → Proceed").
+
+## Deploy frontend statis (Vercel / Cloudflare Pages)
+
+`npm run build` menyalin `web/` ke `dist/`. Vercel dan Cloudflare Pages hanya meng-host halaman statis;
+server signaling WebSocket (`npm start`) harus jalan di host lain (VPS, Fly, Render, dst.), lalu alamatnya
+diberikan lewat env `WS_URL` saat build, mis. `WS_URL=wss://signal.example.com/ws npm run build`.
+Tanpa `WS_URL`, halaman connect ke `/ws` di host-nya sendiri.
+
+- **Vercel**: `vercel.json` sudah mengatur build command dan output `dist`; set env `WS_URL` di project.
+- **Cloudflare Pages**: build command `npm run build`, output directory `dist`, env `WS_URL` dan `NODE_VERSION=24`.

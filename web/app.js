@@ -130,7 +130,7 @@ function run(stream) {
   }
 
   function connect() {
-    const sock = ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+    const sock = ws = new WebSocket(document.querySelector('meta[name=ws-url]')?.content || `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
     sock.onopen = join;
     sock.onclose = () => {
       if (ws !== sock) return;

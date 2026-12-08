@@ -7,6 +7,7 @@
   },
   "scripts": {
     "test": "node --test --test-timeout=30000 --test-force-exit",
+    "build": "node scripts/build.ts",
     "start": "node server/index.ts",
     "e2e": "playwright test"
   },
