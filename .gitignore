@@ -7,3 +7,4 @@ playwright-report/
 .claude/worktrees/
 .certs/
 dist/
+pw.tmp*.ts

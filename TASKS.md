@@ -114,7 +114,35 @@ web files, so they run in order (deps chain). Existing e2e selectors (#start, #n
   - done-when: `npm run e2e` camera permission denied → help text shown; server socket closed → Reconnect button rejoins; status element has aria-live
 
 ## M8 Hardening (leftovers from M7)
-- [ ] T27 Find and fix the intermittent e2e failure "ArrowRight triggers Next" (deps: T26)
+- [ ] T29 Rate-limited Next must not strand the client (deps: T26)
+  - area: web
+  - do: today the client cleans up and shows searching while the server rejected `next` (still paired, not queued) and later `ended` is ignored. Disable Next for NEXT_INTERVAL after use, and if `rate_limited` arrives with no current match, recover with leave+join
+  - done-when: `npm run e2e` pressing Next twice within 2 s leaves the client queued again: it gets matched to a third page
+- [ ] T30 WebSocket heartbeat: terminate sockets that stop answering pings (deps: T07)
+  - area: server
+  - do: ping every 20 s (Opts.heartbeatMs for tests); a socket without a pong since the last ping is terminated, which runs the normal close path
+  - done-when: `npm test` a client with autoPong off is closed and its partner gets `ended` reason `disconnect`; a normal client stays open
+- [ ] T31 Warn loudly when SALT is unset (deps: T12)
+  - area: safety
+  - do: at start, log an error line that ip hashes and IP bans reset on restart without SALT; README deploy notes say SALT is required
+  - done-when: `npm test` start() without SALT logs the warning, with SALT does not
+- [ ] T32 Security headers on served pages (deps: T02)
+  - area: server
+  - do: CSP (self only; connect-src also allows the ws-url origin if set), X-Content-Type-Options nosniff, Referrer-Policy no-referrer, Permissions-Policy camera/microphone self, frame-ancestors none; same headers in vercel.json
+  - done-when: `npm test` GET / carries the headers; `npm run e2e` all specs still pass (no CSP violations)
+- [ ] T33 Signal relay: forward only known fields, cap rate (deps: T03)
+  - area: server
+  - do: relay `{t, matchId, data}` only; more than 50 signals/s per socket → drop and send `rate_limited` once
+  - done-when: `npm test` extra fields are not relayed; a flood of 200 signals relays at most the cap; protocol table updated
+- [ ] T34 Reports: keep only the last 24 h in memory (deps: T13)
+  - area: safety
+  - do: prune records older than DAY_MS on load and on add (file stays append-only); ban semantics unchanged
+  - done-when: `npm test` old records are not counted and memory holds only recent ones; existing report/admin tests pass
+- [ ] T35 Client recovers when SDP/ICE handling throws (deps: T26)
+  - area: rtc
+  - do: onMatched/onSignal rejections → recover() (leave + join) instead of an unhandled rejection
+  - done-when: `npm run e2e` a page fed a broken SDP for its matchId sends leave then join
+- [ ] T27 Find and fix the intermittent e2e failure "ArrowRight triggers Next" (deps: T26, T29, T30)
   - area: ops
   - do: reproduce (repeat runs), find the real cause (cross-spec leftover peer, socket cap, timing), fix the cause not the timeout
   - done-when: `npm run e2e -- --repeat-each=5` 0 failures; cause named in the commit message
