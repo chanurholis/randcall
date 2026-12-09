@@ -36,3 +36,4 @@ One line per finished task, appended by `/sprint`. Details live in the commit.
 - 2026-12-10 T32: CSP (frame-ancestors none), nosniff, no-referrer, Permissions-Policy on static pages + vercel.json
 - 2026-12-10 T33: signal relay forwards only {t,matchId,data}; 50/s cap per socket, rate_limited once per window
 - 2026-12-10 T35: onMatched/onSignal rejections recover (leave+join) if that match is still current
+- 2026-12-10 T27: flake no longer reproduces (5x full suite, 20x controls); no code change
