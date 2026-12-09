@@ -34,3 +34,4 @@ One line per finished task, appended by `/sprint`. Details live in the commit.
 - 2026-12-10 T31: start() logs an error when SALT is unset; README says SALT is required
 - 2026-12-10 T29: Next disabled 2 s after use; rate_limited with no match → leave+join, no stranded client
 - 2026-12-10 T32: CSP (frame-ancestors none), nosniff, no-referrer, Permissions-Policy on static pages + vercel.json
+- 2026-12-10 T33: signal relay forwards only {t,matchId,data}; 50/s cap per socket, rate_limited once per window

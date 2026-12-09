@@ -36,7 +36,7 @@ messages whose `matchId` is not the current one (kills stale signals after Next)
 |---|---|---|---|
 | C→S | `join` | `consent: true`, `lang?`, `country?`, `deviceId?` (≤64 chars) | enter queue (rejected without consent) |
 | S→C | `matched` | `matchId`, `initiator`, `ice[]` | paired; `initiator` creates the offer and DataChannel; `ice` includes TURN creds |
-| C→S→C | `signal` | `matchId`, `data` | SDP / ICE candidate, relayed as-is |
+| C→S→C | `signal` | `matchId`, `data` | SDP / ICE candidate; only `t`, `matchId`, `data` are relayed; >50/s per socket dropped, `error rate_limited` sent once per 1 s window |
 | C→S | `next` | `matchId` | end match; sender is re-queued |
 | S→C | `ended` | `matchId`, `reason` | partner left (`next`/`leave`/`disconnect`/`report`); client re-joins automatically |
 | C→S | `report` | `matchId`, `reason` | end match + record report |

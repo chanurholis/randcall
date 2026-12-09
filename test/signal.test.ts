@@ -109,3 +109,26 @@ test('ws: join without consent → bad_request', async () => {
     assert.equal((await er2).code, 'bad_request');
   } finally { w.close(); s.close(); }
 });
+
+test('ws: signal relays only known fields and caps a flood', async () => {
+  const s = await start(0, { dataDir: mkdtempSync(pjoin(tmpdir(), 'rc-')) });
+  const url = `ws://127.0.0.1:${(s.address() as AddressInfo).port}/ws`;
+  const a = new WebSocket(url), b = new WebSocket(url);
+  try {
+    await Promise.all([new Promise((r) => a.once('open', r)), new Promise((r) => b.once('open', r))]);
+    const ma = next(a), mb = next(b);
+    a.send(JSON.stringify({ t: 'join', consent: true })); b.send(JSON.stringify({ t: 'join', consent: true }));
+    const [{ matchId }] = await Promise.all([ma, mb]);
+    const got: any[] = [], errs: any[] = [];
+    b.on('message', (d) => got.push(JSON.parse(String(d))));
+    a.on('message', (d) => errs.push(JSON.parse(String(d))));
+    a.send(JSON.stringify({ t: 'signal', matchId, data: 'x', extra: 1, admin: true }));
+    await new Promise((r) => setTimeout(r, 100));
+    assert.deepEqual(got, [{ t: 'signal', matchId, data: 'x' }]);
+    for (let i = 0; i < 200; i++) a.send(JSON.stringify({ t: 'signal', matchId, data: i }));
+    await new Promise((r) => setTimeout(r, 300));
+    assert.ok(got.length <= 51, `relayed ${got.length}`);
+    assert.ok(got.length >= 40);
+    assert.equal(errs.filter((e) => e.code === 'rate_limited').length, 1);
+  } finally { a.close(); b.close(); s.close(); }
+});

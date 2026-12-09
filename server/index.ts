@@ -31,6 +31,8 @@ const SECURITY_HEADERS = {
   'permissions-policy': 'camera=(self), microphone=(self)',
 };
 
+const SIGNALS_PER_SEC = 50;
+
 export function createServer(opts: Opts = {}): http.Server {
   let metrics = () => '';
   // TLS_CERT/TLS_KEY → HTTPS (getUserMedia needs a secure origin when opened from another LAN device)
@@ -94,6 +96,7 @@ function attachSignaling(server: http.Server, reports: Reports, now: () => numbe
     const id = randomUUID();
     socks.set(id, ws); idents.set(id, [h]);
     ws.on('error', (e) => log('error', 'ws error', { err: e.message })); // e.g. oversized message: ws closes with 1009
+    let sigStart = 0, sigCount = 0, sigWarned = false;
     ws.on('message', (raw) => {
       const m = parse(String(raw));
       if (!m) { send(ws, { t: 'error', code: 'bad_request' }); return; }
@@ -119,7 +122,10 @@ function attachSignaling(server: http.Server, reports: Reports, now: () => numbe
         ended(left, mid, 'next');
         if (pair) matched(pair);
       } else if (m.t === 'signal' && m.matchId === mid) {
-        send(socks.get(matcher.partnerOf(id) ?? ''), m);
+        const t = Date.now();
+        if (t - sigStart >= 1000) { sigStart = t; sigCount = 0; sigWarned = false; }
+        if (++sigCount <= SIGNALS_PER_SEC) send(socks.get(matcher.partnerOf(id) ?? ''), { t: 'signal', matchId: m.matchId, data: m.data });
+        else if (!sigWarned) { sigWarned = true; send(ws, { t: 'error', code: 'rate_limited' }); }
       }
     });
     ws.on('close', () => {
