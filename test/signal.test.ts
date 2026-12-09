@@ -77,6 +77,25 @@ test('ws: A next -> A and C matched, B re-queued', async () => {
   } finally { a.close(); b.close(); c.close(); s.close(); }
 });
 
+test('ws: heartbeat terminates a silent client, partner is told disconnect; live client stays', async () => {
+  const s = await start(0, { dataDir: mkdtempSync(pjoin(tmpdir(), 'rc-')), heartbeatMs: 50 });
+  const url = `ws://127.0.0.1:${(s.address() as AddressInfo).port}/ws`;
+  const a = new WebSocket(url), b = new WebSocket(url, { autoPong: false });
+  try {
+    await Promise.all([new Promise((r) => a.once('open', r)), new Promise((r) => b.once('open', r))]);
+    const ma = next(a), mb = next(b);
+    a.send(JSON.stringify({ t: 'join', consent: true })); b.send(JSON.stringify({ t: 'join', consent: true }));
+    await Promise.all([ma, mb]);
+    const ended = next(a);
+    const bClosed = new Promise((r) => b.once('close', r));
+    const e = await ended;
+    assert.equal(e.t, 'ended'); assert.equal(e.reason, 'disconnect');
+    await bClosed;
+    await new Promise((r) => setTimeout(r, 200));
+    assert.equal(a.readyState, WebSocket.OPEN);
+  } finally { a.close(); b.close(); s.close(); }
+});
+
 test('ws: join without consent → bad_request', async () => {
   const s = await start(0, { dataDir: mkdtempSync(pjoin(tmpdir(), 'rc-')) });
   const w = new WebSocket(`ws://127.0.0.1:${(s.address() as AddressInfo).port}/ws`);

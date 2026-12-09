@@ -118,7 +118,7 @@ web files, so they run in order (deps chain). Existing e2e selectors (#start, #n
   - area: web
   - do: today the client cleans up and shows searching while the server rejected `next` (still paired, not queued) and later `ended` is ignored. Disable Next for NEXT_INTERVAL after use, and if `rate_limited` arrives with no current match, recover with leave+join
   - done-when: `npm run e2e` pressing Next twice within 2 s leaves the client queued again: it gets matched to a third page
-- [ ] T30 WebSocket heartbeat: terminate sockets that stop answering pings (deps: T07)
+- [x] T30 WebSocket heartbeat: terminate sockets that stop answering pings (deps: T07)
   - area: server
   - do: ping every 20 s (Opts.heartbeatMs for tests); a socket without a pong since the last ping is terminated, which runs the normal close path
   - done-when: `npm test` a client with autoPong off is closed and its partner gets `ended` reason `disconnect`; a normal client stays open

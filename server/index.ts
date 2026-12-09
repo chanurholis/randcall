@@ -13,7 +13,7 @@ import { iceServers } from './turn.ts';
 import { log } from './log.ts';
 import { Reports, identity, type Identity } from './safety.ts';
 
-export type Opts = { dataDir?: string; now?: () => number };
+export type Opts = { dataDir?: string; now?: () => number; heartbeatMs?: number };
 
 const WEB = fileURLToPath(new URL('../web/', import.meta.url));
 const TYPES: Record<string, string> = {
@@ -44,11 +44,11 @@ export function createServer(opts: Opts = {}): http.Server {
       res.writeHead(404).end('not found');
     }
   });
-  metrics = attachSignaling(server, new Reports(opts.dataDir, opts.now), opts.now);
+  metrics = attachSignaling(server, new Reports(opts.dataDir, opts.now), opts.now, opts.heartbeatMs);
   return server;
 }
 
-function attachSignaling(server: http.Server, reports: Reports, now: () => number = Date.now): () => string {
+function attachSignaling(server: http.Server, reports: Reports, now: () => number = Date.now, heartbeatMs = 20_000): () => string {
   let matches = 0, reported = 0;
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
   const matcher = new Matcher();
@@ -59,7 +59,12 @@ function attachSignaling(server: http.Server, reports: Reports, now: () => numbe
   const idents = new Map<string, Identity>(); // socket id -> moderation identity
   const matchIds = new Map<string, string>(); // socket id -> current matchId
   const timer = setInterval(() => matcher.tick().forEach(matched), 1000).unref(); // fallback expiry
-  server.on('close', () => clearInterval(timer));
+  const alive = new WeakSet<WebSocket>();
+  const beat = setInterval(() => wss.clients.forEach((c) => {
+    if (!alive.has(c)) return c.terminate(); // no pong since last ping -> normal close path
+    alive.delete(c); c.ping();
+  }), heartbeatMs).unref();
+  server.on('close', () => { clearInterval(timer); clearInterval(beat); });
   const send = (ws: WebSocket | undefined, m: object) => ws?.readyState === 1 && ws.send(JSON.stringify(m));
   const matched = ([a, b]: [string, string]) => { // a = earlier waiter = initiator
     const matchId = randomUUID();
@@ -74,6 +79,7 @@ function attachSignaling(server: http.Server, reports: Reports, now: () => numbe
     send(socks.get(id), { t: 'ended', matchId, reason });
   };
   wss.on('connection', (ws, req) => {
+    alive.add(ws); ws.on('pong', () => alive.add(ws));
     const h = ipHash(clientIp(req.socket.remoteAddress, req.headers['x-forwarded-for']));
     if (reports.banned([h])) { send(ws, { t: 'error', code: 'banned' }); ws.close(); return; }
     if (!sockLimit.acquire(h)) { send(ws, { t: 'error', code: 'rate_limited' }); ws.close(); return; }
