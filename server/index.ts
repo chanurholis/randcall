@@ -23,6 +23,14 @@ const TYPES: Record<string, string> = {
 
 const isLoopback = (a?: string) => a === '127.0.0.1' || a === '::1' || a === '::ffff:127.0.0.1';
 
+const wsOrigin = (() => { try { return process.env.WS_URL ? new URL(process.env.WS_URL).origin.replace(/^http/, 'ws') : ''; } catch { return ''; } })();
+const SECURITY_HEADERS = {
+  'content-security-policy': `default-src 'self'; connect-src 'self'${wsOrigin ? ' ' + wsOrigin : ''}; media-src 'self' blob:; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`,
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+  'permissions-policy': 'camera=(self), microphone=(self)',
+};
+
 export function createServer(opts: Opts = {}): http.Server {
   let metrics = () => '';
   // TLS_CERT/TLS_KEY → HTTPS (getUserMedia needs a secure origin when opened from another LAN device)
@@ -38,7 +46,7 @@ export function createServer(opts: Opts = {}): http.Server {
       const file = normalize(join(WEB, path === '/' ? 'index.html' : path));
       if (!file.startsWith(WEB.endsWith(sep) ? WEB : WEB + sep)) { res.writeHead(403).end(); return; }
       const body = await readFile(file);
-      res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(body);
+      res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', ...SECURITY_HEADERS }).end(body);
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code !== 'ENOENT') log('error', 'http error', { err: String(e) });
       res.writeHead(404).end('not found');

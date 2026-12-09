@@ -126,7 +126,7 @@ web files, so they run in order (deps chain). Existing e2e selectors (#start, #n
   - area: safety
   - do: at start, log an error line that ip hashes and IP bans reset on restart without SALT; README deploy notes say SALT is required
   - done-when: `npm test` start() without SALT logs the warning, with SALT does not
-- [~] T32 Security headers on served pages (deps: T02)
+- [x] T32 Security headers on served pages (deps: T02)
   - area: server
   - do: CSP (self only; connect-src also allows the ws-url origin if set), X-Content-Type-Options nosniff, Referrer-Policy no-referrer, Permissions-Policy camera/microphone self, frame-ancestors none; same headers in vercel.json
   - done-when: `npm test` GET / carries the headers; `npm run e2e` all specs still pass (no CSP violations)
@@ -138,7 +138,7 @@ web files, so they run in order (deps chain). Existing e2e selectors (#start, #n
   - area: safety
   - do: prune records older than DAY_MS on load and on add (file stays append-only); ban semantics unchanged
   - done-when: `npm test` old records are not counted and memory holds only recent ones; existing report/admin tests pass
-- [ ] T35 Client recovers when SDP/ICE handling throws (deps: T26)
+- [~] T35 Client recovers when SDP/ICE handling throws (deps: T26)
   - area: rtc
   - do: onMatched/onSignal rejections → recover() (leave + join) instead of an unhandled rejection
   - done-when: `npm run e2e` a page fed a broken SDP for its matchId sends leave then join
