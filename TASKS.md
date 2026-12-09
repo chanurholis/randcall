@@ -149,6 +149,6 @@ web files, so they run in order (deps chain). Existing e2e selectors (#start, #n
   - note: stopped by user 2026-12-02; partial work left in working tree
   - note: stopped by user 2026-12-04
   - note: not reproduced after T29/T30 (95/95, 40/40)
-- [ ] T28 e2e for the banned screen (deps: T27)
+- [x] T28 e2e for the banned screen (deps: T27)
   - area: safety
   - done-when: `npm run e2e` a banned client (via `node scripts/admin.ts ban` on the e2e data dir) sees the blocked message, no Reconnect, and no reconnect attempt

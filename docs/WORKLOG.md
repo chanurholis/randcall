@@ -37,3 +37,4 @@ One line per finished task, appended by `/sprint`. Details live in the commit.
 - 2026-12-10 T33: signal relay forwards only {t,matchId,data}; 50/s cap per socket, rate_limited once per window
 - 2026-12-10 T35: onMatched/onSignal rejections recover (leave+join) if that match is still current
 - 2026-12-10 T27: flake no longer reproduces (5x full suite, 20x controls); no code change
+- 2026-12-10 T28: e2e banned screen: device-id ban via admin.ts, blocked message, no Reconnect, one socket
