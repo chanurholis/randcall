@@ -114,7 +114,7 @@ web files, so they run in order (deps chain). Existing e2e selectors (#start, #n
   - done-when: `npm run e2e` camera permission denied → help text shown; server socket closed → Reconnect button rejoins; status element has aria-live
 
 ## M8 Hardening (leftovers from M7)
-- [~] T29 Rate-limited Next must not strand the client (deps: T26)
+- [x] T29 Rate-limited Next must not strand the client (deps: T26)
   - area: web
   - do: today the client cleans up and shows searching while the server rejected `next` (still paired, not queued) and later `ended` is ignored. Disable Next for NEXT_INTERVAL after use, and if `rate_limited` arrives with no current match, recover with leave+join
   - done-when: `npm run e2e` pressing Next twice within 2 s leaves the client queued again: it gets matched to a third page
@@ -126,7 +126,7 @@ web files, so they run in order (deps chain). Existing e2e selectors (#start, #n
   - area: safety
   - do: at start, log an error line that ip hashes and IP bans reset on restart without SALT; README deploy notes say SALT is required
   - done-when: `npm test` start() without SALT logs the warning, with SALT does not
-- [ ] T32 Security headers on served pages (deps: T02)
+- [~] T32 Security headers on served pages (deps: T02)
   - area: server
   - do: CSP (self only; connect-src also allows the ws-url origin if set), X-Content-Type-Options nosniff, Referrer-Policy no-referrer, Permissions-Policy camera/microphone self, frame-ancestors none; same headers in vercel.json
   - done-when: `npm test` GET / carries the headers; `npm run e2e` all specs still pass (no CSP violations)

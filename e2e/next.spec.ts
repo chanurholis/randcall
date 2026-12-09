@@ -36,3 +36,20 @@ test('next re-pairs everyone; stop ends partner with reason leave', async ({ con
   await expect.poll(async () => (await Promise.all(rest.map(live))).every(Boolean), { timeout: 30000 }).toBe(true);
   expect(ended.some((r) => r.includes('leave'))).toBe(true);
 });
+
+test('rate-limited second next recovers into the queue and re-matches', async ({ context: ctx }) => {
+  const pages = [await ctx.newPage(), await ctx.newPage(), await ctx.newPage()];
+  for (const p of pages) {
+    await p.goto('/');
+    await p.check('#agree');
+    await p.click('#start');
+  }
+  const state = () => Promise.all(pages.map(async (p) => ((await live(p)) ? 'live' : (await queued(p)) ? 'queued' : 'other')));
+  await expect.poll(async () => (await state()).filter((x) => x === 'live').length, { timeout: 30000 }).toBe(2);
+  const a = pages[(await state()).indexOf('live')];
+  await a.click('#next');
+  // A is re-matched with the queued third page; force a second next inside the 2 s server window
+  await expect.poll(async () => /^(Matched|Connected)/.test((await a.locator('#status').textContent()) ?? ''), { timeout: 30000 }).toBe(true);
+  await a.evaluate(() => { const n = document.getElementById('next') as HTMLButtonElement; n.disabled = false; n.click(); });
+  await expect.poll(async () => (await live(a)) && (await state()).filter((x) => x === 'live').length >= 2, { timeout: 30000 }).toBe(true);
+});

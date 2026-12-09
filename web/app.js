@@ -84,7 +84,7 @@ function run(stream) {
   };
   const end = () => { cleanup(); join(); };
   // server requeues the sender on next; do not join again (join is a no-op while paired)
-  const next = () => { if (!matchId) return; send({ t: 'next', matchId }); cleanup(); setState('searching'); status('Looking for someone...'); };
+  const next = () => { if (!matchId || $('next').disabled) return; $('next').disabled = true; setTimeout(() => { $('next').disabled = false; }, 2000); send({ t: 'next', matchId }); cleanup(); setState('searching'); status('Looking for someone...'); };
   // ICE failure: leave+join is not rate-limited, unlike next
   const recover = () => { send({ t: 'leave' }); end(); };
   $('next').onclick = next;
@@ -144,6 +144,7 @@ function run(stream) {
       else if (m.t === 'signal') onSignal(m);
       else if (m.t === 'ended' && m.matchId === matchId) end();
       else if (m.t === 'error' && m.code === 'banned') { banned = true; cleanup(); setState('error'); status("You're temporarily blocked after reports from other users. Please try again later."); }
+      else if (m.t === 'error' && m.code === 'rate_limited' && !matchId) { send({ t: 'leave' }); join(); }
       else if (m.t === 'error') status(m.code === 'rate_limited' ? 'You are going too fast. Wait a moment and try again.' : `Error: ${m.code}`);
     };
   }
