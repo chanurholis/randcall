@@ -114,7 +114,7 @@ web files, so they run in order (deps chain). Existing e2e selectors (#start, #n
   - done-when: `npm run e2e` camera permission denied → help text shown; server socket closed → Reconnect button rejoins; status element has aria-live
 
 ## M8 Hardening (leftovers from M7)
-- [ ] T29 Rate-limited Next must not strand the client (deps: T26)
+- [~] T29 Rate-limited Next must not strand the client (deps: T26)
   - area: web
   - do: today the client cleans up and shows searching while the server rejected `next` (still paired, not queued) and later `ended` is ignored. Disable Next for NEXT_INTERVAL after use, and if `rate_limited` arrives with no current match, recover with leave+join
   - done-when: `npm run e2e` pressing Next twice within 2 s leaves the client queued again: it gets matched to a third page
@@ -134,7 +134,7 @@ web files, so they run in order (deps chain). Existing e2e selectors (#start, #n
   - area: server
   - do: relay `{t, matchId, data}` only; more than 50 signals/s per socket → drop and send `rate_limited` once
   - done-when: `npm test` extra fields are not relayed; a flood of 200 signals relays at most the cap; protocol table updated
-- [ ] T34 Reports: keep only the last 24 h in memory (deps: T13)
+- [x] T34 Reports: keep only the last 24 h in memory (deps: T13)
   - area: safety
   - do: prune records older than DAY_MS on load and on add (file stays append-only); ban semantics unchanged
   - done-when: `npm test` old records are not counted and memory holds only recent ones; existing report/admin tests pass

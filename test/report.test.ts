@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { WebSocket } from 'ws';
 import { start } from '../server/index.ts';
-import { Reports, identity } from '../server/safety.ts';
+import { Reports, identity, DAY_MS } from '../server/safety.ts';
 
 test('reports: threshold needs 3 distinct reporters, expires after 24h, survives restart', () => {
   const dir = mkdtempSync(join(tmpdir(), 'rc-'));
@@ -60,4 +60,20 @@ test('ws: report ends match, 3 reporters ban the reported, banned socket closed'
     const e = msg(again), c = new Promise((r) => again.once('close', r));
     assert.deepEqual(await e, { t: 'error', code: 'banned' }); await c;
   } finally { s.close(); }
+});
+
+test('reports: only the last 24h is held in memory, on add and on load', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'rc-'));
+  let t = 1000;
+  const r = new Reports(dir, () => t);
+  const bad = identity('ipY'), rep = (n: number) => identity('ip' + n);
+  r.add('m1', rep(1), bad, 'a'); r.add('m2', rep(2), bad, 'a');
+  assert.equal(r.size, 2);
+  t += DAY_MS + 1;
+  r.add('m3', rep(3), bad, 'a');
+  assert.equal(r.size, 1);
+  assert.equal(r.banned(bad), false);
+  assert.equal(readFileSync(join(dir, 'reports.jsonl'), 'utf8').trim().split('\n').length, 3);
+  assert.equal(new Reports(dir, () => t).size, 1);
+  assert.equal(new Reports(dir, () => t + DAY_MS).size, 0);
 });

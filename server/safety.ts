@@ -30,10 +30,18 @@ export class Reports {
     let txt = '';
     try { txt = readFileSync(this.file, 'utf8'); } catch { /* no file yet */ }
     for (const l of txt.split('\n')) if (l) try { const r = JSON.parse(l); if (r?.reported && r.reporter) this.recs.push(r); } catch { /* skip bad line */ }
+    this.prune();
+  }
+  /** number of reports held in memory (last 24h only) */
+  get size() { return this.recs.length; }
+  private prune() {
+    const since = this.now() - DAY_MS;
+    this.recs = this.recs.filter((r) => r.ts > since);
   }
   add(matchId: string, reporter: Identity, reported: Identity, reason: string) {
     const r = { ts: this.now(), matchId, reporter, reported, reason: reason.slice(0, 100) };
     this.recs.push(r);
+    this.prune();
     try { appendFileSync(this.file, JSON.stringify(r) + '\n'); } catch { /* keep in memory */ }
   }
   /** Banned if any key has ≥3 distinct reporters (by reporter ip hash; deviceId is client-supplied so can't count) in the last 24h. */
