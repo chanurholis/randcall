@@ -125,7 +125,8 @@ function attachSignaling(server: http.Server, reports: Reports, now: () => numbe
   return () => g('online', socks.size) + g('queued', matcher.queued) + g('matches_total', matches, 'counter') + g('reports_total', reported, 'counter');
 }
 
-export function start(port = Number(process.env.PORT ?? 3000), opts: Opts = {}): Promise<http.Server> {
+export function start(port = Number(process.env.PORT ?? 3000), opts: Opts = {}, logger = log): Promise<http.Server> {
+  if (!process.env.SALT) logger('error', 'SALT is unset: ip hashes and IP bans reset on every restart');
   return new Promise((resolve) => { const s = createServer(opts).listen(port, process.env.HOST, () => { log('info', 'server start', { port }); resolve(s); }); });
 }
 

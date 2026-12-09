@@ -103,4 +103,7 @@ internet lewat Tailscale Funnel: `wss://chacha-vm.tail8c9c34.ts.net/ws` (nilai `
 `npm run deploy` mengirim commit HEAD (bukan perubahan yang belum di-commit) ke VM, menjalankan
 `npm ci`, me-restart service, lalu cek health. Di VM, `.env` memuat `HOST=127.0.0.1` (hanya Funnel yang bisa
 masuk) dan `/metrics` hanya bisa dibaca dari VM: `ssh chacha-vm curl -s 127.0.0.1:3000/metrics`. Host lain: `npm run deploy -- <host>`.
+
+`SALT` wajib diset di server produksi (env). Tanpa SALT, hash IP dan ban IP hilang setiap restart; server mencatat error saat start.
+
 Log: `ssh chacha-vm journalctl -u randcall -f`.

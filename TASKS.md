@@ -122,7 +122,7 @@ web files, so they run in order (deps chain). Existing e2e selectors (#start, #n
   - area: server
   - do: ping every 20 s (Opts.heartbeatMs for tests); a socket without a pong since the last ping is terminated, which runs the normal close path
   - done-when: `npm test` a client with autoPong off is closed and its partner gets `ended` reason `disconnect`; a normal client stays open
-- [ ] T31 Warn loudly when SALT is unset (deps: T12)
+- [x] T31 Warn loudly when SALT is unset (deps: T12)
   - area: safety
   - do: at start, log an error line that ip hashes and IP bans reset on restart without SALT; README deploy notes say SALT is required
   - done-when: `npm test` start() without SALT logs the warning, with SALT does not
