@@ -140,8 +140,8 @@ function run(stream) {
     };
     sock.onmessage = (e) => {
       const m = JSON.parse(e.data);
-      if (m.t === 'matched') onMatched(m);
-      else if (m.t === 'signal') onSignal(m);
+      if (m.t === 'matched') onMatched(m).catch(() => matchId === m.matchId && recover());
+      else if (m.t === 'signal') onSignal(m).catch(() => matchId === m.matchId && recover());
       else if (m.t === 'ended' && m.matchId === matchId) end();
       else if (m.t === 'error' && m.code === 'banned') { banned = true; cleanup(); setState('error'); status("You're temporarily blocked after reports from other users. Please try again later."); }
       else if (m.t === 'error' && m.code === 'rate_limited' && !matchId) { send({ t: 'leave' }); join(); }

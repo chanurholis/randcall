@@ -138,7 +138,7 @@ web files, so they run in order (deps chain). Existing e2e selectors (#start, #n
   - area: safety
   - do: prune records older than DAY_MS on load and on add (file stays append-only); ban semantics unchanged
   - done-when: `npm test` old records are not counted and memory holds only recent ones; existing report/admin tests pass
-- [~] T35 Client recovers when SDP/ICE handling throws (deps: T26)
+- [x] T35 Client recovers when SDP/ICE handling throws (deps: T26)
   - area: rtc
   - do: onMatched/onSignal rejections → recover() (leave + join) instead of an unhandled rejection
   - done-when: `npm run e2e` a page fed a broken SDP for its matchId sends leave then join
